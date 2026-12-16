@@ -108,8 +108,6 @@ const FLAGS = {
   "Vatican City": fl.rect(0, 0, 15, 20, "#ffe000") + fl.rect(15, 0, 15, 20, WHITE) +
     `<path d="M20,7 l4,6 M24,7 l-4,6" stroke="#c4a547" stroke-width="1.3"/>`,
   "Åland": fl.nordic("#0064ad", "#da0e15", "#ffd300"),
-  "Akrotiri Sovereign Base Area": UNION_JACK,
-  "Dhekelia Cantonment": UNION_JACK,
   "Turkish Republic of Northern Cyprus": fl.rect(0, 0, 30, 20, WHITE) + fl.rect(0, 2, 30, 2, RED) + fl.rect(0, 16, 30, 2, RED) +
     fl.crescent(13, 10, 3.5, RED, WHITE) + fl.star(16.5, 10, 1.7, RED),
   "Turkey": fl.rect(0, 0, 30, 20, "#e30a17") + fl.crescent(11, 10, 5, WHITE, "#e30a17") + fl.star(16, 10, 2.2, WHITE),

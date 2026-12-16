@@ -123,7 +123,7 @@ function makePaperImage() {
 
 const SMALL_COUNTRIES = [
   "Monaco", "Vatican City", "San Marino", "Andorra", "Liechtenstein", "Gibraltar", "Guernsey",
-  "Jersey", "Isle of Man", "Åland", "Akrotiri Sovereign Base Area", "Dhekelia Cantonment", "Malta",
+  "Jersey", "Isle of Man", "Åland", "Malta",
   "Luxembourg", "Turkish Republic of Northern Cyprus",
 ];
 
@@ -216,7 +216,7 @@ const EUROPE_COUNTRIES = [
   "Luxembourg", "Malta", "Moldova", "Monaco", "Montenegro", "Netherlands", "North Macedonia",
   "Norway", "Poland", "Portugal", "Romania", "San Marino", "Serbia", "Slovakia",
   "Slovenia", "Spain", "Sweden", "Switzerland", "Ukraine", "United Kingdom", "Vatican City",
-  "Åland", "Akrotiri Sovereign Base Area", "Dhekelia Cantonment", "Turkish Republic of Northern Cyprus",
+  "Åland", "Turkish Republic of Northern Cyprus",
 ];
 // Countries that are only partly included: just these regions count.
 const EUROPE_EXTRA_REGIONS = {

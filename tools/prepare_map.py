@@ -36,8 +36,19 @@ src = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__))
 out_path = os.path.join(here, "..", "data", "map-data.js")
 
-# Regions to put in a different country than Natural Earth does: (country code, name) -> code.
-BELONGS_TO = {("RUS", "Crimea"): "UKR", ("RUS", "Sevastopol"): "UKR"}
+# Regions to put in a different country than Natural Earth does:
+# (country code, name) -> (new country code, region to join, or None to keep its own name).
+BELONGS_TO = {
+    # Crimea follows the internationally recognised border: Ukraine.
+    ("RUS", "Crimea"): ("UKR", None),
+    ("RUS", "Sevastopol"): ("UKR", None),
+    # The two British base areas on Cyprus are too small to be regions of their own:
+    # they join the Cypriot district around them.
+    ("ESB", "Dhekelia"): ("CYP", "Larnaca"),
+    ("WSB", "Akrotiri"): ("CYP", "Limassol"),
+}
+# Countries drawn as one single region (their municipalities are too small to matter).
+ONE_REGION = {"ALD": "Åland"}
 
 admin0 = json.load(open(os.path.join(src, "ne_10m_admin_0_countries.geojson"), encoding="utf-8"))
 admin1 = json.load(open(os.path.join(src, "ne_10m_admin_1_states_provinces.geojson"), encoding="utf-8"))
@@ -60,12 +71,15 @@ for f in admin1["features"]:
     country = p["admin"]
     name = p["name"] or p["name_en"] or "?"
     a3 = p["adm0_a3"]
-    # Natural Earth draws Crimea as Russian; this map follows the internationally
-    # recognised border and puts it in Ukraine.
+    joins = None
     if (a3, name) in BELONGS_TO:
-        a3 = BELONGS_TO[(a3, name)]
+        a3, joins = BELONGS_TO[(a3, name)]
         country = countries_by_a3[a3]["ADMIN"]
-    if country == "United Kingdom" and p.get("geonunit") != "England":
+    if joins:
+        group = joins
+    elif a3 in ONE_REGION:
+        group = ONE_REGION[a3]
+    elif country == "United Kingdom" and p.get("geonunit") != "England":
         group = p["geonunit"]          # Scotland, Wales, Northern Ireland as a whole
     elif country in GROUP_BY_REGION and p.get("region"):
         group = p["region"]
