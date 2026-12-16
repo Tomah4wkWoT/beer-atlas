@@ -38,11 +38,14 @@ The phone keeps its own collection, separate from the PC; Export/Import moves be
 | `js/sea-art.js` | The ships and sea creatures in the seas, and where they go |
 | `js/flags.js` | The small flags in the list and on the crowns |
 | `js/achievements.js` | The Achievements tab: a crown for every country you complete |
+| `js/breweries.js` | The Breweries tab, and brewery suggestions in the beer form |
+| `data/breweries.js` | The starter list: the 5 best-known breweries per country (from Wikidata) |
 | `js/app.js` | Buttons, the list view and the add/edit form |
 | `data/map-data.js` | Borders, seas, lakes, rivers and label positions (generated, don't edit by hand) |
 | `data/glyphs.js` | The map's lettering in EB Garamond (generated) |
 | `fonts/` | EB Garamond font files for the page itself, and their licence |
 | `tools/prepare_map.py` | Builds `data/map-data.js` from Natural Earth data |
+| `tools/make_breweries.py` | Builds `data/breweries.js` from Wikidata (`py tools\make_breweries.py`) |
 | `tools/make_glyphs.py` | Builds `data/glyphs.js` from the font files |
 | `manifest.webmanifest` | Tells phones the app's name, icon and colours, so it can be installed |
 | `service-worker.js` | Keeps a copy of the app on the phone so it opens without internet |

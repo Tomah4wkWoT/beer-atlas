@@ -20,9 +20,9 @@ const Storage = {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(beers));
   },
 
-  // Downloads all beers as a .json file.
-  exportFile(beers) {
-    const blob = new Blob([JSON.stringify(beers, null, 2)], { type: "application/json" });
+  // Downloads all beers, and your changes to the brewery list, as a .json file.
+  exportFile(beers, breweries) {
+    const blob = new Blob([JSON.stringify({ beers, breweries }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `beer-atlas-${new Date().toISOString().slice(0, 10)}.json`;
@@ -30,10 +30,12 @@ const Storage = {
     URL.revokeObjectURL(a.href);
   },
 
-  // Reads a .json file chosen by the user and returns the beers in it.
+  // Reads a .json file chosen by the user and returns { beers, breweries } from it.
+  // Older backups are just a list of beers (no breweries).
   async importFile(file) {
-    const beers = JSON.parse(await file.text());
+    const data = JSON.parse(await file.text());
+    const beers = Array.isArray(data) ? data : data && data.beers;
     if (!Array.isArray(beers)) throw new Error("This file does not contain a list of beers.");
-    return beers;
+    return { beers, breweries: Array.isArray(data) ? null : data.breweries || null };
   },
 };

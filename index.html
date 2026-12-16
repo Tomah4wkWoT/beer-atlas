@@ -25,6 +25,13 @@
     <nav class="tabs">
       <button class="tab active" data-view="map">Map</button>
       <button class="tab" data-view="list">List</button>
+      <button class="tab" data-view="breweries" aria-label="Breweries">
+        <span class="tab-long">Breweries</span>
+        <!-- a little barrel, shown instead of the word on phones -->
+        <svg class="tab-short barrel" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6,3 H18 Q21,12 18,21 H6 Q3,12 6,3 Z"/><path d="M4.6,8 H19.4 M4.6,16 H19.4"/>
+        </svg>
+      </button>
       <button class="tab" data-view="achievements" aria-label="Achievements">
         <span class="tab-long">Achievements</span>
         <svg class="tab-short crown" viewBox="0 0 40 24" aria-hidden="true">
@@ -38,8 +45,8 @@
       <!-- On phones these two hide behind the ☰ button -->
       <button id="btn-more" class="more-toggle" aria-label="More actions" aria-expanded="false">☰</button>
       <div id="more-menu" class="more-menu">
-        <button id="btn-export" title="Save all beers to a backup file">Export</button>
-        <button id="btn-import" title="Load beers from a backup file">Import</button>
+        <button id="btn-export" title="Save all beers and your breweries to a backup file">Export</button>
+        <button id="btn-import" title="Load beers and breweries from a backup file">Import</button>
       </div>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
     </div>
@@ -92,6 +99,29 @@
       <p id="list-empty" class="empty" hidden>No beers yet. Click <b>+ Add beer</b> to start your atlas.</p>
     </section>
 
+    <!-- Breweries view: your brewery list (js/breweries.js) -->
+    <section id="view-breweries" class="view">
+      <div class="list-tools">
+        <input id="brewery-filter" type="search" placeholder="Search brewery or town…">
+        <select id="brewery-country"><option value="">All countries</option></select>
+        <button id="btn-add-brewery" class="primary">+ Add brewery</button>
+        <span id="brewery-count" class="tool-note"></span>
+      </div>
+      <table class="beer-table brewery-table">
+        <thead>
+          <tr>
+            <th data-sort="name">Brewery</th>
+            <th data-sort="place">Town</th>
+            <th data-sort="country">Country</th>
+            <th data-sort="beers" class="num">Your beers</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="brewery-rows"></tbody>
+      </table>
+      <p id="brewery-empty" class="empty" hidden>No breweries match.</p>
+    </section>
+
     <!-- Achievements view (filled in by js/achievements.js) -->
     <section id="view-achievements" class="view">
       <div id="achievements-body"></div>
@@ -104,7 +134,9 @@
       <h2 id="form-title">Add a beer</h2>
 
       <label>Name <input name="name" required placeholder="e.g. Westmalle Tripel"></label>
-      <label>Brewery <input name="brewery" required placeholder="e.g. Brouwerij Westmalle"></label>
+      <!-- Picking a brewery from the suggestions also fills in its location -->
+      <label>Brewery <input name="brewery" list="brewery-list" required placeholder="Pick or type, e.g. Westmalle"></label>
+      <datalist id="brewery-list"></datalist>
       <div class="row">
         <label>Style
           <input name="style" list="style-list" placeholder="Pick or type">
@@ -139,14 +171,38 @@
     </form>
   </aside>
 
+  <!-- Add / edit a brewery -->
+  <aside id="brewery-panel" class="panel" hidden>
+    <form id="brewery-form" autocomplete="off">
+      <h2 id="brewery-form-title">Add a brewery</h2>
+      <label>Name <input name="brewery-name" required placeholder="e.g. Brouwerij Westmalle"></label>
+      <fieldset>
+        <legend>Town</legend>
+        <div class="row">
+          <input id="brewery-place" placeholder="e.g. Malle">
+          <button type="button" id="brewery-search">Search</button>
+        </div>
+        <ul id="brewery-results" class="place-results"></ul>
+        <button type="button" id="brewery-pick" class="link">…or click the spot on the map</button>
+        <p id="brewery-chosen" class="place-chosen"></p>
+      </fieldset>
+      <div class="form-buttons">
+        <button type="submit" class="primary">Save</button>
+        <button type="button" id="brewery-cancel">Cancel</button>
+      </div>
+    </form>
+  </aside>
+
   <!-- Our own code. Order matters: data first, then helpers, then the app. -->
   <script src="data/map-data.js"></script>
+  <script src="data/breweries.js"></script>
   <script src="data/glyphs.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/sea-art.js"></script>
   <script src="js/map.js"></script>
   <script src="js/flags.js"></script>
   <script src="js/achievements.js"></script>
+  <script src="js/breweries.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Offline support for the installed phone app (only works when served from a web address).

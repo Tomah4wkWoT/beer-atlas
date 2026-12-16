@@ -694,8 +694,8 @@ const BeerMap = {
     this.clearTempMarker();
     this.tempMarker = new maplibregl.Marker({ color: COLORS.band }).setLngLat([lon, lat]).addTo(this.map);
     // On phones the form covers the lower part of the map: centre the pin above it.
-    const panel = document.getElementById("panel");
-    const covered = window.innerWidth < 700 && !panel.hidden ? panel.offsetHeight : 0;
+    const panel = document.querySelector(".panel:not([hidden])");
+    const covered = window.innerWidth < 700 && panel ? panel.offsetHeight : 0;
     this.map.easeTo({ center: [lon, lat], zoom: Math.max(this.map.getZoom(), 6),
                       padding: { top: 0, left: 0, right: 0, bottom: covered } });
   },

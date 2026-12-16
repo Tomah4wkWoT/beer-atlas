@@ -38,6 +38,7 @@ const App = {
   async start() {
     $("style-list").innerHTML = BEER_STYLES.map((s) => `<option value="${s}">`).join("");
     this.bindEvents();
+    Breweries.bindEvents();
     // Look up each beer's region again, so the map data can be updated later
     // (e.g. a more detailed map) without breaking saved beers.
     for (const b of this.placed()) {
@@ -64,6 +65,7 @@ const App = {
     this.renderFilters();
     this.renderList();
     Achievements.render(placed);
+    Breweries.render();
     const countries = new Set(placed.map((b) => b.country)).size;
     const regions = new Set(placed.map((b) => b.rid)).size;
     const pending = this.beers.length - placed.length;
@@ -111,7 +113,7 @@ const App = {
 
     // Top-bar buttons
     $("btn-add").addEventListener("click", () => this.openForm());
-    $("btn-export").addEventListener("click", () => { this.toggleMenu(false); Storage.exportFile(this.beers); });
+    $("btn-export").addEventListener("click", () => { this.toggleMenu(false); Storage.exportFile(this.beers, Breweries.own); });
     $("btn-import").addEventListener("click", () => { this.toggleMenu(false); $("import-file").click(); });
     // The ☰ menu on phones
     $("btn-more").addEventListener("click", (e) => { e.stopPropagation(); this.toggleMenu(); });
@@ -132,6 +134,14 @@ const App = {
     $("beer-form").addEventListener("submit", (e) => { e.preventDefault(); this.saveForm(); });
     $("btn-cancel").addEventListener("click", () => this.closeForm());
     $("btn-search").addEventListener("click", () => this.searchPlace());
+    // Picking a brewery from your list fills in its town and location.
+    $("beer-form").brewery.addEventListener("input", (e) => {
+      const b = Breweries.find(e.target.value);
+      if (!b || b.lon == null) return;
+      $("place-query").value = b.place || "";
+      $("place-results").innerHTML = "";
+      this.setLocation(b.lon, b.lat, b.place);
+    });
     // Typing a new town forgets the old location, so Save looks up the new one.
     $("place-query").addEventListener("input", () => {
       this.location = null;
@@ -237,9 +247,10 @@ const App = {
   async importFrom(file) {
     if (!file) return;
     try {
-      const beers = await Storage.importFile(file);
+      const { beers, breweries } = await Storage.importFile(file);
       if (confirm(`Replace your ${this.beers.length} beers with the ${beers.length} beers from "${file.name}"?`)) {
         this.beers = beers;
+        if (breweries) { Breweries.own = breweries; Breweries.save(); } // older backups have no brewery list
         this.refresh();
       }
     } catch (err) {
@@ -250,6 +261,7 @@ const App = {
 
   // ---- Add / edit form ------------------------------------------------------------
   openForm(beer = null) {
+    $("brewery-panel").hidden = true;
     const form = $("beer-form");
     form.reset();
     this.editingId = beer ? beer.id : null;
@@ -402,13 +414,16 @@ const App = {
       ...location,
     };
     if (!data.pendingPlace) { delete data.pendingPlace; delete data.pendingFailed; }
+    let beer;
     if (this.editingId) {
-      const beer = this.beers.find((b) => b.id === this.editingId);
+      beer = this.beers.find((b) => b.id === this.editingId);
       delete beer.pendingPlace; delete beer.pendingFailed;
       Object.assign(beer, data);
     } else {
-      this.beers.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), added: new Date().toISOString(), ...data });
+      beer = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), added: new Date().toISOString(), ...data };
+      this.beers.push(beer);
     }
+    Breweries.rememberFromBeer(beer); // a new brewery joins your brewery list
     this.closeForm();
     this.refresh();
   },

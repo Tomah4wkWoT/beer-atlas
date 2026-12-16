@@ -35,6 +35,7 @@ body { display: flex; flex-direction: column; background: var(--paper); height: 
 .stats { margin: 0; color: var(--ink-soft); font-style: italic; flex: 1; min-width: 0;
          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .actions { display: flex; gap: 8px; position: relative; }
+.actions button, .tab { white-space: nowrap; }
 .more-menu { display: flex; gap: 8px; }
 .more-toggle { display: none; }
 
@@ -68,7 +69,7 @@ main { flex: 1; position: relative; min-height: 0; }
   pointer-events: none; z-index: 2; opacity: 0.85;
 }
 .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { margin: 0 14px 14px 0; z-index: 3; }
-#view-list { overflow: auto; padding: 20px 28px; }
+#view-list, #view-breweries { overflow: auto; padding: 20px 28px; }
 
 .pick-hint {
   position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
@@ -118,6 +119,17 @@ main { flex: 1; position: relative; min-height: 0; }
   fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round;
 }
 .tab .crown { width: 22px; height: 14px; vertical-align: -2px; }
+.tab .barrel { width: 18px; height: 18px; vertical-align: -4px; }
+/* Narrow windows: the Breweries and Achievements tabs show as icons */
+@media (max-width: 920px) {
+  .tab-long { display: none; }
+  .tab-short { display: inline-block; }
+}
+.barrel path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+
+/* ---- Breweries view ---- */
+.list-tools { align-items: center; }
+.tool-note { color: var(--ink-soft); font-style: italic; font-size: 14px; margin-left: auto; }
 .crown.inline { width: 30px; height: 18px; vertical-align: -1px; }
 .ach-heading { margin: 0; font-size: 24px; letter-spacing: 0.06em; }
 .ach-count { font-size: 16px; font-weight: normal; font-style: italic; color: var(--ink-soft); margin-left: 8px; }
@@ -285,7 +297,8 @@ main { flex: 1; position: relative; min-height: 0; }
   .crown-badge.big .badge-art { width: 96px; height: 113px; }
 
   /* List view: cards instead of a wide table */
-  #view-list { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+  #view-list, #view-breweries { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .tool-note { display: none; }
   .list-tools { flex-wrap: wrap; }
   .list-tools input { width: 100%; }
   .list-tools select { flex: 1; }
@@ -305,4 +318,10 @@ main { flex: 1; position: relative; min-height: 0; }
   .beer-table td:nth-child(6) { display: none; }
   .beer-table td.row-actions { grid-area: actions; text-align: left; padding-top: 6px; }
   .beer-table td.row-actions button { padding: 5px 12px; font-size: 14px; }
+  /* Brewery cards: name and flag, town and beer count, buttons */
+  .brewery-table tbody tr { grid-template-areas: "name country" "place beers" "actions actions"; }
+  .brewery-table td:nth-child(2) { grid-area: place; color: var(--ink-soft); }
+  .brewery-table td:nth-child(3) { grid-area: country; text-align: right; }
+  .brewery-table td:nth-child(4) { grid-area: beers; display: block; }
+  .brewery-table td:nth-child(4):not(:empty)::after { content: " beers"; color: var(--ink-soft); }
 }
