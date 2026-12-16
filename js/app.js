@@ -198,7 +198,8 @@ const App = {
     $("beer-rows").innerHTML = rows.map((b) => {
       const c = styleColors(b.style);
       // Beers saved offline show the town they're waiting for instead of a country.
-      const where = !b.pendingPlace ? escapeHtml(b.country)
+      // The country shows as its flag (sorting still goes by the country's name).
+      const where = !b.pendingPlace ? flagHtml(b.country)
         : b.pendingFailed
           ? `<span class="pending failed" title="Tap Edit to fix the town or pick the spot on the map">⚠ “${escapeHtml(b.pendingPlace)}” not found</span>`
           : `<span class="pending" title="Will be looked up when you're online">⏳ ${escapeHtml(b.pendingPlace)}</span>`;
