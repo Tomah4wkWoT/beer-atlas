@@ -10,6 +10,7 @@ const COLORS = {
   paper: "#efe4c6",        // the sea: bare parchment
   land: "#e3d0a2",         // land before it is discovered
   fog: "#a88d62",          // "terra incognita" wash over undiscovered land
+  beyond: "#e9ddbd",       // land outside Europe: barely there, fading into the paper
   ink: "#4a3520",          // dark sepia ink for lines and names
   inkSoft: "#7a6040",
   water: "#6f8c8c",        // rivers, ripples and water names
@@ -68,7 +69,7 @@ const SEA_TIERS = [[0, 2.5, 3, 15], [2.5, 4.5, 3.5, 13], [4.5, 6.5, 5, 12], [6.5
 function seaLabelLayer([lo, hi, minzoom, size]) {
   return {
     id: `sea-labels-from-rank-${lo}`, type: "symbol", source: "seaLabels", minzoom,
-    filter: ["all", [">", ["get", "rank"], lo], ["<=", ["get", "rank"], hi]],
+    filter: ["all", ["get", "eu"], [">", ["get", "rank"], lo], ["<=", ["get", "rank"], hi]],
     layout: { "text-field": ["get", "name"], "text-font": FONT.italic, "text-transform": "uppercase",
               "text-size": ["interpolate", ["linear"], ["zoom"], 3, size, 8, size + 6],
               "text-letter-spacing": 0.3, "text-max-width": 8, "text-line-height": 1.4 },
@@ -187,38 +188,64 @@ const regionIndex = window.MAP_DATA.regions.features.map((f) => {
 
 // Returns { rid, region, country } for a point, or null if it is far from any land.
 function findRegion(lon, lat) {
+  const pick = (p) => p && { rid: p.rid, region: p.region, country: p.country };
   for (const { f, box } of regionIndex) {
     if (lon < box[0] || lon > box[2] || lat < box[1] || lat > box[3]) continue;
     for (const poly of f.geometry.coordinates) {
       if (pointInRing(lon, lat, poly[0]) && !poly.slice(1).some((hole) => pointInRing(lon, lat, hole))) {
-        return f.properties;
+        return pick(f.properties);
       }
     }
   }
   // The map's coastline is simplified, so small islands, capes and harbours can
   // fall just "in the sea". Then use the nearest region, if it is close enough.
-  return nearestRegion(lon, lat, MAX_SNAP_KM);
+  return pick(nearestRegion(lon, lat, MAX_SNAP_KM));
 }
 
 const MAX_SNAP_KM = 30;
 
 // ---- What counts as Europe --------------------------------------------------
-// The map also shows Europe's neighbours for context, but beers can only be
-// placed in these countries. Add or remove names here to change that.
+// Only these countries are drawn as real land with names and borders, and only
+// here can beers be placed. Everything else (Africa, Asia, mainland Russia) fades
+// into the paper. Add or remove names here to change that.
 const EUROPE_COUNTRIES = [
   "Albania", "Andorra", "Austria", "Belarus", "Belgium", "Bosnia and Herzegovina", "Bulgaria",
   "Croatia", "Cyprus", "Czech Republic", "Denmark", "Estonia", "Faroe Islands", "Finland",
   "France", "Germany", "Gibraltar", "Greece", "Guernsey", "Hungary", "Iceland", "Ireland",
   "Isle of Man", "Italy", "Jersey", "Kosovo", "Latvia", "Liechtenstein", "Lithuania",
   "Luxembourg", "Malta", "Moldova", "Monaco", "Montenegro", "Netherlands", "North Macedonia",
-  "Norway", "Poland", "Portugal", "Romania", "Russia", "San Marino", "Serbia", "Slovakia",
+  "Norway", "Poland", "Portugal", "Romania", "San Marino", "Serbia", "Slovakia",
   "Slovenia", "Spain", "Sweden", "Switzerland", "Ukraine", "United Kingdom", "Vatican City",
   "Åland", "Akrotiri Sovereign Base Area", "Dhekelia Cantonment", "Turkish Republic of Northern Cyprus",
 ];
-// Countries that are only partly in Europe: just these regions count.
+// Countries that are only partly included: just these regions count.
 const EUROPE_EXTRA_REGIONS = {
   Turkey: ["Istanbul", "Edirne", "Kirklareli", "Tekirdag"], // East Thrace
+  Russia: ["Kaliningrad"],                                  // the part between Poland and Lithuania
 };
+
+// Sea names that belong to the faded-out lands, so they are not shown.
+const HIDDEN_SEAS = ["Caspian Sea", "Garabogaz Bay", "Gulf of Suez", "Gulf of Aqaba", "Gulf of Sidra",
+  "Gulf of Gabès", "Karskiye Strait", "White Sea", "Kangertittivaq"];
+
+// Marks every shape in the map data as inside Europe (eu: true) or not, so the map
+// can draw the rest faintly. Runs once, before the map is drawn.
+function markEurope(d) {
+  const inside = new Set();
+  for (const f of d.regions.features) {
+    f.properties.eu = isInEurope(f.properties);
+    if (f.properties.eu) inside.add(f.properties.rid);
+  }
+  for (const f of d.borders.features) f.properties.eu = inside.has(f.properties.a) || inside.has(f.properties.b);
+  for (const f of d.regionLabels.features) f.properties.eu = inside.has(f.properties.rid);
+  for (const f of d.countryLabels.features) f.properties.eu = EUROPE_COUNTRIES.includes(f.properties.name);
+  for (const f of d.seaLabels.features) f.properties.eu = !HIDDEN_SEAS.includes(f.properties.name);
+  // Rivers and lakes: in Europe if a point on them is.
+  const at = ([lon, lat]) => isInEurope(findRegion(lon, lat));
+  for (const f of d.rivers.features) f.properties.eu = at(f.geometry.coordinates[Math.floor(f.geometry.coordinates.length / 2)]);
+  for (const f of d.lakes.features) f.properties.eu = at(f.geometry.coordinates[0][0][0]);
+  for (const f of d.lakeLabels.features) f.properties.eu = at(f.geometry.coordinates);
+}
 
 function isInEurope(region) {
   if (!region) return false;
@@ -259,7 +286,10 @@ const BeerMap = {
 
   init() {
     const d = window.MAP_DATA;
+    markEurope(d);
     const inList = (prop) => ["in", ["get", prop], ["literal", []]];
+    const EU = ["get", "eu"];                       // true for shapes inside Europe
+    const coastEU = ["all", ["==", ["get", "kind"], "coast"], EU];
 
     this.map = new maplibregl.Map({
       container: "map",
@@ -301,15 +331,17 @@ const BeerMap = {
             paint: { "line-color": COLORS.arctic, "line-width": 1.2, "line-opacity": 0.7 } },
 
           // ---- "water-lining": the ripples old engravers drew along every coast ----
-          { id: "coast-wash", type: "line", source: "borders", filter: ["==", ["get", "kind"], "coast"],
+          // (only along Europe's coasts; the lands beyond are left plain)
+          { id: "coast-wash", type: "line", source: "borders", filter: coastEU,
             paint: { "line-color": COLORS.water, "line-width": 10, "line-blur": 8, "line-opacity": 0.14 } },
           ...[4, 8, 13].map((gap, i) => ({
-            id: `coast-ripple-${i}`, type: "line", source: "borders", filter: ["==", ["get", "kind"], "coast"],
+            id: `coast-ripple-${i}`, type: "line", source: "borders", filter: coastEU,
             paint: { "line-color": COLORS.water, "line-width": 0.6, "line-gap-width": gap, "line-opacity": 0.55 - i * 0.15 },
           })),
 
-          // ---- land ----
-          { id: "land", type: "fill", source: "regions", paint: { "fill-color": COLORS.land, "fill-antialias": false } },
+          // ---- land: Europe in full colour, the lands beyond barely tinted ----
+          { id: "land", type: "fill", source: "regions",
+            paint: { "fill-color": ["case", EU, COLORS.land, COLORS.beyond], "fill-antialias": false } },
           // Discovered regions get their own shade of their country's watercolour tint...
           { id: "discovered", type: "fill", source: "regions", filter: inList("rid"),
             paint: {
@@ -335,44 +367,46 @@ const BeerMap = {
             },
           })),
           // The fog of war ("terra incognita"): an aged brown wash over unknown land.
-          { id: "fog", type: "fill", source: "regions", filter: ["!", inList("rid")],
+          { id: "fog", type: "fill", source: "regions", filter: ["all", EU, ["!", inList("rid")]],
             paint: { "fill-color": COLORS.fog, "fill-opacity": 0.28, "fill-antialias": false } },
 
-          // ---- lakes and rivers ----
+          // ---- lakes and rivers (Europe only) ----
           { id: "lakes", type: "fill", source: "lakes", paint: { "fill-color": COLORS.paper } },
-          { id: "lake-shores", type: "line", source: "lakes",
+          { id: "lake-shores", type: "line", source: "lakes", filter: EU,
             paint: { "line-color": COLORS.water, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 8, 1.2] } },
-          { id: "rivers-major", type: "line", source: "rivers", filter: ["<=", ["get", "rank"], 5],
+          { id: "rivers-major", type: "line", source: "rivers", filter: ["all", EU, ["<=", ["get", "rank"], 5]],
             layout: { "line-join": "round", "line-cap": "round" },
             paint: { "line-color": COLORS.water, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.7, 8, 2.2] } },
-          { id: "rivers-minor", type: "line", source: "rivers", filter: [">", ["get", "rank"], 5], minzoom: 4.5,
+          { id: "rivers-minor", type: "line", source: "rivers", filter: ["all", EU, [">", ["get", "rank"], 5]], minzoom: 4.5,
             layout: { "line-join": "round", "line-cap": "round" },
             paint: { "line-color": COLORS.water, "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.4, 8, 1.3] } },
 
           // ---- borders: dotted, like on engraved maps ----
-          { id: "region-borders", type: "line", source: "borders", filter: ["==", ["get", "kind"], "region"],
+          { id: "region-borders", type: "line", source: "borders", filter: ["all", EU, ["==", ["get", "kind"], "region"]],
             layout: { "line-cap": "round" },
             paint: { "line-color": COLORS.inkSoft, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 7, 1],
                       "line-dasharray": [0.1, 2.5], "line-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.35, 6, 0.8] } },
           { id: "coast", type: "line", source: "borders", filter: ["==", ["get", "kind"], "coast"],
-            paint: { "line-color": COLORS.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.7, 8, 1.5] } },
-          { id: "country-borders", type: "line", source: "borders", filter: ["==", ["get", "kind"], "country"],
+            paint: { "line-color": COLORS.ink,
+                     "line-width": ["interpolate", ["linear"], ["zoom"], 3, ["case", EU, 0.7, 0.5], 8, ["case", EU, 1.5, 0.6]],
+                     "line-opacity": ["case", EU, 1, 0.3] } },
+          { id: "country-borders", type: "line", source: "borders", filter: ["all", EU, ["==", ["get", "kind"], "country"]],
             layout: { "line-cap": "round" },
             paint: { "line-color": COLORS.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 1.1, 8, 2.6],
                       "line-dasharray": [0.1, 1.8] } },
 
           // ---- names ----
-          { id: "river-labels", type: "symbol", source: "rivers", minzoom: 6, filter: ["!=", ["get", "name"], ""],
+          { id: "river-labels", type: "symbol", source: "rivers", minzoom: 6, filter: ["all", EU, ["!=", ["get", "name"], ""]],
             layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": FONT.italic,
                       "text-size": 12, "text-letter-spacing": 0.1, "symbol-spacing": 400 },
             paint: { "text-color": COLORS.water, "text-halo-color": "rgba(239,228,198,0.8)", "text-halo-width": 1 } },
-          { id: "lake-labels", type: "symbol", source: "lakeLabels", minzoom: 5,
+          { id: "lake-labels", type: "symbol", source: "lakeLabels", minzoom: 5, filter: EU,
             layout: { "text-field": ["get", "name"], "text-font": FONT.italic, "text-size": 12, "text-max-width": 6,
                       "symbol-sort-key": ["get", "rank"] },
             paint: { "text-color": COLORS.water, "text-halo-color": "rgba(239,228,198,0.8)", "text-halo-width": 1 } },
           // Smaller seas and gulfs (the big ones are further down, so they win over country names).
           ...SEA_TIERS.slice(1).map((tier) => seaLabelLayer(tier)),
-          { id: "region-labels", type: "symbol", source: "regionLabels", minzoom: 4.3,
+          { id: "region-labels", type: "symbol", source: "regionLabels", minzoom: 4.3, filter: EU,
             layout: {
               "text-field": ["get", "name"],
               "text-font": FONT.italic,
@@ -391,7 +425,7 @@ const BeerMap = {
             },
             paint: { "text-color": COLORS.ink, "text-halo-color": "rgba(239,228,198,0.85)", "text-halo-width": 1.5 } },
           { id: "country-labels", type: "symbol", source: "countryLabels",
-            filter: ["!", ["in", ["get", "name"], ["literal", SMALL_COUNTRIES]]],
+            filter: ["all", EU, ["!", ["in", ["get", "name"], ["literal", SMALL_COUNTRIES]]]],
             layout: {
               "text-field": ["get", "name"],
               "text-font": FONT.bold,
@@ -435,10 +469,26 @@ const BeerMap = {
 
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     this.setupInteraction();
-    return new Promise((resolve) => this.map.on("load", () => {
+    return new Promise((resolve) => this.map.on("load", async () => {
       // Swap the plain sea colour for a parchment texture.
       this.map.addImage("paper", makePaperImage());
       this.map.setPaintProperty("sea", "background-pattern", "paper");
+      // Ships and sea creatures (drawn in js/sea-art.js), under all the names.
+      try {
+        await loadSeaArt(this.map);
+        this.map.addSource("seaArt", { type: "geojson", data: seaArtFeatures() });
+        this.map.addLayer({
+          id: "sea-art", type: "symbol", source: "seaArt", maxzoom: 8,
+          layout: {
+            "icon-image": ["get", "icon"],
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 3, 0.5, 5, 0.8, 7, 1.1],
+            "icon-allow-overlap": true, "icon-ignore-placement": true,
+          },
+          paint: { "icon-opacity": ["interpolate", ["linear"], ["zoom"], 3, 0.85, 7, 0.85, 8, 0] },
+        }, "river-labels");
+      } catch (err) {
+        console.warn("Sea drawings could not be made:", err); // the map works without them
+      }
       resolve();
     }));
   },
@@ -575,7 +625,7 @@ const BeerMap = {
     const found = [...new Set(beers.map((b) => b.rid).filter(Boolean))];
     const inFound = (prop) => ["in", ["get", prop], ["literal", found]];
     this.map.setFilter("discovered", inFound("rid"));
-    this.map.setFilter("fog", ["!", inFound("rid")]);
+    this.map.setFilter("fog", ["all", ["get", "eu"], ["!", inFound("rid")]]);
     // Every discovered region gets its band, also where it touches another discovered one.
     this.map.setFilter("band-a", inFound("a"));
     this.map.setFilter("band-b", inFound("b"));
