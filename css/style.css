@@ -144,6 +144,22 @@ main { flex: 1; position: relative; min-height: 0; }
 .done .badge-ring { stroke: #d9a92e; }
 .done .badge-art { filter: drop-shadow(0 0 6px rgba(217, 182, 90, 0.8)); }
 
+/* Titles of Europe: a row of medals, earned ones in full colour */
+.titles { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.title-ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 10px; }
+.title-medal { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 6px 2px; border-radius: 8px; }
+.medal-art { width: 74px; height: 74px; }
+.medal-rim { fill: #e8c862; stroke: var(--ink); stroke-width: 1.5; }
+.em-gold { fill: #ffcc00; stroke: #7a5a10; stroke-width: 0.8; }
+.em-pearl { fill: #fbf6ea; stroke: #7a5a10; stroke-width: 0.6; }
+.em-jewel { fill: #c8102e; }
+.em-blade { fill: #e6e9ee; stroke: #55606e; stroke-width: 0.8; }
+.em-line { stroke: #ffcc00; stroke-width: 2; }
+.title-medal.locked .medal-art { filter: grayscale(1); opacity: 0.35; }
+.title-medal.locked .badge-title { color: var(--ink-soft); font-weight: normal; }
+.title-medal.current { background: #ebe0c4; }
+.title-medal.current .medal-art { filter: drop-shadow(0 0 6px rgba(217, 182, 90, 0.9)); }
+
 .ach-back { margin-bottom: 12px; }
 .ach-detail { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; }
 .ach-detail h2 { margin: 0; font-size: 24px; }
@@ -261,6 +277,8 @@ main { flex: 1; position: relative; min-height: 0; }
   #view-achievements { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
   .badge-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 6px; }
   .badge-art { width: 78px; height: 92px; }
+  .title-ladder { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px 4px; }
+  .medal-art { width: 60px; height: 60px; }
   .badge-title { font-size: 13px; }
   .ach-detail { gap: 10px; }
   .ach-detail h2 { font-size: 19px; }
