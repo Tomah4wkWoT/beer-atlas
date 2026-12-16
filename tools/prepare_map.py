@@ -350,6 +350,7 @@ SEA_LABEL_SPOTS = {
     "Mediterranean Sea": (17.5, 35.0),
     "Baltic Sea": (18.6, 55.4),
     "Norwegian Sea": (2.0, 66.0),
+    "Black Sea": (34.6, 43.2),        # the widest open water, clear of every coast
 }
 
 sea_labels = []

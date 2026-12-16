@@ -137,7 +137,6 @@ const SEA_ART_SPOTS = [
   [37, 73.3, "serpent", true],     // Barents Sea
   [6.5, 39.4, "cog", false],       // western Mediterranean
   [29, 33.6, "fish", true],        // eastern Mediterranean
-  [38.3, 42.9, "cog", true],       // eastern Black Sea
 ];
 
 // Turns each drawing (and its mirror image, for facing left) into a picture the map can use.

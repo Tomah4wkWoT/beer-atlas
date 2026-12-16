@@ -8,7 +8,7 @@
 //
 // When you change the list of files below, also raise the version number.
 
-const CACHE = "beer-atlas-v4";
+const CACHE = "beer-atlas-v5";
 const FILES = [
   "./",
   "index.html",
