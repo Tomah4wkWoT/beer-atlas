@@ -36,6 +36,9 @@ src = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__))
 out_path = os.path.join(here, "..", "data", "map-data.js")
 
+# Regions to put in a different country than Natural Earth does: (country code, name) -> code.
+BELONGS_TO = {("RUS", "Crimea"): "UKR", ("RUS", "Sevastopol"): "UKR"}
+
 admin0 = json.load(open(os.path.join(src, "ne_10m_admin_0_countries.geojson"), encoding="utf-8"))
 admin1 = json.load(open(os.path.join(src, "ne_10m_admin_1_states_provinces.geojson"), encoding="utf-8"))
 
@@ -56,6 +59,12 @@ for f in admin1["features"]:
         continue
     country = p["admin"]
     name = p["name"] or p["name_en"] or "?"
+    a3 = p["adm0_a3"]
+    # Natural Earth draws Crimea as Russian; this map follows the internationally
+    # recognised border and puts it in Ukraine.
+    if (a3, name) in BELONGS_TO:
+        a3 = BELONGS_TO[(a3, name)]
+        country = countries_by_a3[a3]["ADMIN"]
     if country == "United Kingdom" and p.get("geonunit") != "England":
         group = p["geonunit"]          # Scotland, Wales, Northern Ireland as a whole
     elif country in GROUP_BY_REGION and p.get("region"):
@@ -78,10 +87,10 @@ for f in admin1["features"]:
         if rings:
             clean.append(rings)
     units.append({
-        "rid": f'{p["adm0_a3"]}:{group}',
+        "rid": f'{a3}:{group}',
         "region": group,
-        "country": countries_by_a3.get(p["adm0_a3"], {}).get("NAME_EN", country),
-        "a3": p["adm0_a3"],
+        "country": countries_by_a3.get(a3, {}).get("NAME_EN", country),
+        "a3": a3,
         "lon": lon, "lat": lat,
         "area": p.get("area_sqkm") or 1,
         "polys": clean,
