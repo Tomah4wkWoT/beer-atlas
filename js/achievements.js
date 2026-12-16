@@ -32,7 +32,8 @@ const EUROPE_TITLES = [
   { need: 6, title: "Marquis/Marquise", points: 5, leaves: true },
   { need: 7, title: "Duke/Duchess", points: 7, leaves: true },
   { need: 10, title: "Prince/Princess", points: 5, arches: true },
-  { need: null, title: "King/Queen", points: 7, arches: true, orb: true },
+  { need: 25, title: "King/Queen", points: 7, arches: true, orb: true },
+  { need: null, title: "Emperor/Empress", points: 7, leaves: true, arches: true, orb: true, cap: true },
 ];
 
 // The emblem inside a title medal, drawn around (0, 0), about 36 wide.
@@ -50,8 +51,10 @@ function titleEmblem(t) {
       ? `<path d="M${x},${top - 6} q4,3 0,7 q-4,-4 0,-7 Z" class="em-gold"/>`       // strawberry leaf
       : `<circle cx="${x}" cy="${top - 3}" r="2.3" class="em-pearl"/>`;            // pearl
   }
+  // the emperor's crown: red velvet cap under the arches
+  const cap = t.cap ? `<path d="M-14,${top} Q-12,-16 0,-15 Q12,-16 14,${top} Z" fill="#b8202e"/>` : "";
   const arches = t.arches
-    ? `<path d="M-14,${top} Q-12,-16 0,-15 Q12,-16 14,${top} M-6,${top} Q-5,-13 0,-15 Q5,-13 6,${top}" fill="none" class="em-line"/>`
+    ? cap + `<path d="M-14,${top} Q-12,-16 0,-15 Q12,-16 14,${top} M-6,${top} Q-5,-13 0,-15 Q5,-13 6,${top}" fill="none" class="em-line"/>`
     : "";
   const orb = t.orb ? `<circle cx="0" cy="-17" r="3" class="em-gold"/><path d="M0,-23 v4 M-2,-21 h4" class="em-line"/>` : "";
   return `${arches}${orb}${tips}
