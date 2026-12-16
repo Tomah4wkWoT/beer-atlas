@@ -36,6 +36,8 @@ The phone keeps its own collection, separate from the PC; Export/Import moves be
 | `js/storage.js` | Saving, loading, export and import |
 | `js/map.js` | The map: layers, fog, glow, badge colours per beer style |
 | `js/sea-art.js` | The ships and sea creatures in the seas, and where they go |
+| `js/flags.js` | The small flags in the list and on the crowns |
+| `js/achievements.js` | The Achievements tab: a crown for every country you complete |
 | `js/app.js` | Buttons, the list view and the add/edit form |
 | `data/map-data.js` | Borders, seas, lakes, rivers and label positions (generated, don't edit by hand) |
 | `data/glyphs.js` | The map's lettering in EB Garamond (generated) |

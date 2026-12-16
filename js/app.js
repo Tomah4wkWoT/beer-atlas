@@ -63,6 +63,7 @@ const App = {
     BeerMap.update(placed);
     this.renderFilters();
     this.renderList();
+    Achievements.render(placed);
     const countries = new Set(placed.map((b) => b.country)).size;
     const regions = new Set(placed.map((b) => b.rid)).size;
     const pending = this.beers.length - placed.length;

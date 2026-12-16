@@ -679,6 +679,16 @@ const BeerMap = {
     document.getElementById("pick-hint").hidden = true;
   },
 
+  // Zooms the map to one region (all its pieces, e.g. islands included).
+  showRegion(rid) {
+    let box = null;
+    for (const { f, box: b } of regionIndex) {
+      if (f.properties.rid !== rid) continue;
+      box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : [...b];
+    }
+    if (box) this.map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 60, maxZoom: 9 });
+  },
+
   // A temporary pin showing the location chosen in the form.
   showTempMarker(lon, lat) {
     this.clearTempMarker();

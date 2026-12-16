@@ -32,7 +32,8 @@ body { display: flex; flex-direction: column; background: var(--paper); height: 
 }
 .topbar h1 { margin: 0; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
 .tabs { display: flex; gap: 4px; }
-.stats { margin: 0; color: var(--ink-soft); font-style: italic; flex: 1; }
+.stats { margin: 0; color: var(--ink-soft); font-style: italic; flex: 1; min-width: 0;
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .actions { display: flex; gap: 8px; position: relative; }
 .more-menu { display: flex; gap: 8px; }
 .more-toggle { display: none; }
@@ -109,6 +110,55 @@ main { flex: 1; position: relative; min-height: 0; }
 }
 .pending { font-style: italic; color: var(--ink-soft); }
 .pending.failed { color: var(--accent); }
+
+/* ---- Achievements view ---- */
+#view-achievements { overflow: auto; padding: 20px 28px; }
+.tab-short { display: none; }
+.crown path, .crown rect, .crown circle, .badge-crown path, .badge-crown rect, .badge-crown circle {
+  fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round;
+}
+.tab .crown { width: 22px; height: 14px; vertical-align: -2px; }
+.crown.inline { width: 30px; height: 18px; vertical-align: -1px; }
+.ach-heading { margin: 0; font-size: 24px; letter-spacing: 0.06em; }
+.ach-count { font-size: 16px; font-weight: normal; font-style: italic; color: var(--ink-soft); margin-left: 8px; }
+.ach-intro { margin: 4px 0 18px; color: var(--ink-soft); font-style: italic; }
+
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 18px 12px; }
+.crown-badge {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: none; background: none; padding: 6px 4px; border-radius: 8px; text-align: center;
+}
+.crown-badge:hover { background: #ebe0c4; }
+.badge-art { width: 96px; height: 113px; }
+.badge-title { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.badge-progress { font-size: 12px; color: var(--ink-soft); }
+.badge-edge { stroke: var(--ink); stroke-width: 1.5; }
+.badge-track { stroke: #e4d9bd; stroke-width: 5; }
+.badge-ring { stroke: #c9962c; stroke-width: 5; stroke-linecap: round; }
+/* Not crowned yet: the flag is faded, the crown is a pale outline */
+.locked .badge-flag { filter: grayscale(1); opacity: 0.35; }
+.started .badge-flag { filter: grayscale(0.7); opacity: 0.6; }
+.locked .badge-crown *, .started .badge-crown * { fill: #e7dcc0; stroke: #b5a17e; }
+.locked .badge-title { color: var(--ink-soft); font-weight: normal; }
+/* Crowned: full colour and a gold glow */
+.done .badge-ring { stroke: #d9a92e; }
+.done .badge-art { filter: drop-shadow(0 0 6px rgba(217, 182, 90, 0.8)); }
+
+.ach-back { margin-bottom: 12px; }
+.ach-detail { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; }
+.ach-detail h2 { margin: 0; font-size: 24px; }
+.crown-badge.big .badge-art { width: 130px; height: 153px; }
+.crown-badge.big:hover { background: none; }
+.region-list { list-style: none; padding: 0; margin: 0; max-width: 560px; columns: 2 260px; column-gap: 28px; }
+.region-list li {
+  display: flex; justify-content: space-between; gap: 12px; padding: 6px 4px;
+  border-bottom: 1px solid var(--line); break-inside: avoid;
+}
+.region-list li.active { cursor: pointer; }
+.region-list li.active:hover { background: #ebe0c4; }
+.region-list li.inactive { opacity: 0.45; font-style: italic; }
+.region-count { color: var(--ink-soft); white-space: nowrap; }
+.region-list li.active .region-count { color: var(--ink); font-weight: 600; }
 
 /* ---- Add / edit panel ---- */
 .panel {
@@ -204,6 +254,17 @@ main { flex: 1; position: relative; min-height: 0; }
   /* 16 px text stops iPhones from zooming in when you tap a field */
   .panel input, .panel textarea, .list-tools input, .list-tools select { font-size: 16px; }
   .note-preview { max-width: none; margin-left: 0; }
+
+  /* Achievements: a crown icon instead of the word on the tab, smaller badges */
+  .tab-long { display: none; }
+  .tab-short { display: inline-block; }
+  #view-achievements { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .badge-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 6px; }
+  .badge-art { width: 78px; height: 92px; }
+  .badge-title { font-size: 13px; }
+  .ach-detail { gap: 10px; }
+  .ach-detail h2 { font-size: 19px; }
+  .crown-badge.big .badge-art { width: 96px; height: 113px; }
 
   /* List view: cards instead of a wide table */
   #view-list { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }

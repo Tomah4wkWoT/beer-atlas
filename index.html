@@ -25,6 +25,12 @@
     <nav class="tabs">
       <button class="tab active" data-view="map">Map</button>
       <button class="tab" data-view="list">List</button>
+      <button class="tab" data-view="achievements" aria-label="Achievements">
+        <span class="tab-long">Achievements</span>
+        <svg class="tab-short crown" viewBox="0 0 40 24" aria-hidden="true">
+          <path d="M4,20 L2,6 L11,13 L20,2 L29,13 L38,6 L36,20 Z"/><rect x="4" y="19" width="32" height="4" rx="1"/>
+        </svg>
+      </button>
     </nav>
     <p id="stats" class="stats"></p>
     <div class="actions">
@@ -85,6 +91,11 @@
       </table>
       <p id="list-empty" class="empty" hidden>No beers yet. Click <b>+ Add beer</b> to start your atlas.</p>
     </section>
+
+    <!-- Achievements view (filled in by js/achievements.js) -->
+    <section id="view-achievements" class="view">
+      <div id="achievements-body"></div>
+    </section>
   </main>
 
   <!-- Add / edit form, slides in from the right -->
@@ -135,6 +146,7 @@
   <script src="js/sea-art.js"></script>
   <script src="js/map.js"></script>
   <script src="js/flags.js"></script>
+  <script src="js/achievements.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Offline support for the installed phone app (only works when served from a web address).
