@@ -3,6 +3,11 @@
 // A beer is stored like this:
 // { id, name, brewery, style, abv, lon, lat, place, rid, region, country, added }
 // "rid" is the id of the map region the brewery is in; it lifts the fog there.
+//
+// A beer saved while offline has no location yet. Instead it has
+// { pendingPlace: "München" }, the town that was typed. As soon as there is
+// internet again, resolvePending() looks the town up and fills in the location.
+// If the town can't be found, it gets { pendingFailed: true } so you can fix it.
 
 const BEER_STYLES = [
   "Pilsner", "Lager", "Helles", "Dunkel", "Märzen", "Kellerbier", "Bock", "Doppelbock",
@@ -35,25 +40,67 @@ const App = {
     this.bindEvents();
     // Look up each beer's region again, so the map data can be updated later
     // (e.g. a more detailed map) without breaking saved beers.
-    for (const b of this.beers) {
+    for (const b of this.placed()) {
       const r = findRegion(b.lon, b.lat);
       if (r) Object.assign(b, r);
     }
     await BeerMap.init();
     this.refresh();
+    // Beers saved while offline: look their towns up now, and whenever internet comes back.
+    this.resolvePending();
+    window.addEventListener("online", () => this.resolvePending());
+  },
+
+  // Beers that have a spot on the map (not the ones still waiting for a lookup).
+  placed() {
+    return this.beers.filter((b) => b.lon != null && b.lat != null);
   },
 
   // Call after every change: saves, and redraws map, list and stats.
   refresh() {
     Storage.save(this.beers);
-    BeerMap.update(this.beers);
+    const placed = this.placed();
+    BeerMap.update(placed);
     this.renderFilters();
     this.renderList();
-    const countries = new Set(this.beers.map((b) => b.country)).size;
-    const regions = new Set(this.beers.map((b) => b.rid)).size;
+    const countries = new Set(placed.map((b) => b.country)).size;
+    const regions = new Set(placed.map((b) => b.rid)).size;
+    const pending = this.beers.length - placed.length;
     $("stats").textContent = this.beers.length
-      ? `${this.beers.length} beer${this.beers.length === 1 ? "" : "s"} · ${countries} countr${countries === 1 ? "y" : "ies"} · ${regions} region${regions === 1 ? "" : "s"} discovered`
+      ? `${this.beers.length} beer${this.beers.length === 1 ? "" : "s"} · ${countries} countr${countries === 1 ? "y" : "ies"} · ${regions} region${regions === 1 ? "" : "s"} discovered` +
+        (pending ? ` · ${pending} waiting for a location` : "")
       : "Your atlas is still covered in fog. Add a beer to start exploring.";
+  },
+
+  // Looks up the towns of beers saved while offline, one at a time
+  // (OpenStreetMap asks apps to send at most one search per second).
+  async resolvePending() {
+    if (this.resolving || !navigator.onLine) return;
+    this.resolving = true;
+    let changed = false;
+    try {
+      for (const beer of this.beers.filter((b) => b.pendingPlace && !b.pendingFailed)) {
+        let results;
+        try {
+          results = await this.lookupPlace(beer.pendingPlace);
+        } catch (err) {
+          break; // still no (good) connection: try again later
+        }
+        const match = results[0];
+        if (match) {
+          const lon = Number(match.lon), lat = Number(match.lat);
+          Object.assign(beer, { lon, lat, place: this.shortPlace(match), ...findRegion(lon, lat) });
+          delete beer.pendingPlace;
+        } else {
+          beer.pendingFailed = true; // town not found: you can fix it with Edit
+        }
+        changed = true;
+        await new Promise((r) => setTimeout(r, 1100));
+      }
+    } finally {
+      this.resolving = false;
+      if (changed) this.refresh();
+    }
   },
 
   bindEvents() {
@@ -150,12 +197,17 @@ const App = {
 
     $("beer-rows").innerHTML = rows.map((b) => {
       const c = styleColors(b.style);
+      // Beers saved offline show the town they're waiting for instead of a country.
+      const where = !b.pendingPlace ? escapeHtml(b.country)
+        : b.pendingFailed
+          ? `<span class="pending failed" title="Tap Edit to fix the town or pick the spot on the map">⚠ “${escapeHtml(b.pendingPlace)}” not found</span>`
+          : `<span class="pending" title="Will be looked up when you're online">⏳ ${escapeHtml(b.pendingPlace)}</span>`;
       return `<tr data-id="${b.id}">
         <td><span class="badge" style="background:${c.bg};color:${c.ink}">${escapeHtml(breweryInitials(b.brewery))}</span>${escapeHtml(b.name)}</td>
         <td>${escapeHtml(b.brewery)}</td>
         <td>${escapeHtml(b.style)}</td>
         <td class="num">${b.abv != null ? b.abv.toFixed(1) + "%" : ""}</td>
-        <td>${escapeHtml(b.country)}</td>
+        <td>${where}</td>
         <td>${escapeHtml(b.region)}</td>
         <td class="row-actions"><button data-act="edit">Edit</button> <button data-act="delete">Delete</button></td>
       </tr>`;
@@ -167,6 +219,7 @@ const App = {
       const act = e.target.dataset.act;
       if (act === "edit") return this.openForm(beer);
       if (act === "delete") return this.deleteBeer(beer);
+      if (beer.lon == null) return this.openForm(beer); // not on the map yet
       this.showView("map");
       BeerMap.flyTo(beer);
     }));
@@ -206,7 +259,11 @@ const App = {
       form.brewery.value = beer.brewery;
       form.elements["style"].value = beer.style || "";
       form.abv.value = beer.abv ?? "";
-      this.location = { lon: beer.lon, lat: beer.lat, place: beer.place, rid: beer.rid, region: beer.region, country: beer.country };
+      if (beer.pendingPlace) {
+        $("place-query").value = beer.pendingPlace; // not found yet: fix the town or pick on the map
+      } else {
+        this.location = { lon: beer.lon, lat: beer.lat, place: beer.place, rid: beer.rid, region: beer.region, country: beer.country };
+      }
       this.showLocation();
     }
     $("panel").hidden = false;
@@ -301,13 +358,20 @@ const App = {
     const q = $("place-query").value.trim();
     if (!this.location && q) {
       $("place-chosen").textContent = `Looking up "${q}"…`;
-      try {
-        const results = await this.lookupPlace(q);
-        const match = results.find((r) => findRegion(Number(r.lon), Number(r.lat)));
-        if (match) this.setLocation(Number(match.lon), Number(match.lat), this.shortPlace(match));
-      } catch (err) {
-        alert(`Could not look up "${q}": ${err.message}. You can click the spot on the map instead.`);
-        this.showLocation();
+      let offline = !navigator.onLine;
+      if (!offline) {
+        try {
+          const results = await this.lookupPlace(q);
+          const match = results.find((r) => findRegion(Number(r.lon), Number(r.lat)));
+          if (match) this.setLocation(Number(match.lon), Number(match.lat), this.shortPlace(match));
+        } catch (err) {
+          offline = true; // no connection (or the search is down): treat it like offline
+        }
+      }
+      if (offline) {
+        // Save now, look the town up later (see resolvePending).
+        this.storeBeer({ lon: null, lat: null, place: "", rid: null, region: "", country: "", pendingPlace: q, pendingFailed: false });
+        alert(`No internet right now. "${q}" will be looked up and put on the map as soon as you're online again.`);
         return;
       }
       if (!this.location) {
@@ -317,16 +381,25 @@ const App = {
       }
     }
     if (!this.location) { alert("Please type the brewery's town, or click the spot on the map."); return; }
+    // A real location replaces any "waiting for a lookup" marks.
+    this.storeBeer({ ...this.location, pendingPlace: null, pendingFailed: false });
+  },
+
+  // Adds the beer from the form (or updates the one being edited) with the given location.
+  storeBeer(location) {
+    const form = $("beer-form");
     const abv = parseFloat(form.abv.value);
     const data = {
       name: form.name.value.trim(),
       brewery: form.brewery.value.trim(),
       style: form.elements["style"].value.trim(),
       abv: Number.isFinite(abv) ? abv : null,
-      ...this.location,
+      ...location,
     };
+    if (!data.pendingPlace) { delete data.pendingPlace; delete data.pendingFailed; }
     if (this.editingId) {
       const beer = this.beers.find((b) => b.id === this.editingId);
+      delete beer.pendingPlace; delete beer.pendingFailed;
       Object.assign(beer, data);
     } else {
       this.beers.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), added: new Date().toISOString(), ...data });

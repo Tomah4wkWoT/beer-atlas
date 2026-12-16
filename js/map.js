@@ -568,6 +568,8 @@ const BeerMap = {
         });
       });
     }
+    // The map may still be loading (slow phone): it draws the beers once it's ready.
+    if (!this.map.getSource("beers")) return;
     this.map.getSource("beers").setData({ type: "FeatureCollection", features });
 
     const found = [...new Set(beers.map((b) => b.rid).filter(Boolean))];

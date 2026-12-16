@@ -103,6 +103,8 @@ main { flex: 1; position: relative; min-height: 0; }
   vertical-align: middle;
 }
 .empty { color: var(--ink-soft); font-style: italic; }
+.pending { font-style: italic; color: var(--ink-soft); }
+.pending.failed { color: var(--accent); }
 
 /* ---- Add / edit panel ---- */
 .panel {
