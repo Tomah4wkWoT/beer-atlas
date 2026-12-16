@@ -1,7 +1,7 @@
 // app.js - the buttons, the list and the add/edit form.
 //
 // A beer is stored like this:
-// { id, name, brewery, style, abv, lon, lat, place, rid, region, country, added }
+// { id, name, brewery, style, abv, notes, lon, lat, place, rid, region, country, added }
 // "rid" is the id of the map region the brewery is in; it lifts the fog there.
 //
 // A beer saved while offline has no location yet. Instead it has
@@ -204,7 +204,8 @@ const App = {
           ? `<span class="pending failed" title="Tap Edit to fix the town or pick the spot on the map">⚠ “${escapeHtml(b.pendingPlace)}” not found</span>`
           : `<span class="pending" title="Will be looked up when you're online">⏳ ${escapeHtml(b.pendingPlace)}</span>`;
       return `<tr data-id="${b.id}">
-        <td><span class="badge" style="background:${c.bg};color:${c.ink}">${escapeHtml(breweryInitials(b.brewery))}</span>${escapeHtml(b.name)}</td>
+        <td><span class="badge" style="background:${c.bg};color:${c.ink}">${escapeHtml(breweryInitials(b.brewery))}</span>${escapeHtml(b.name)}
+          ${b.notes ? `<div class="note-preview" title="${escapeHtml(b.notes)}">${escapeHtml(b.notes)}</div>` : ""}</td>
         <td>${escapeHtml(b.brewery)}</td>
         <td>${escapeHtml(b.style)}</td>
         <td class="num">${b.abv != null ? b.abv.toFixed(1) + "%" : ""}</td>
@@ -260,6 +261,7 @@ const App = {
       form.brewery.value = beer.brewery;
       form.elements["style"].value = beer.style || "";
       form.abv.value = beer.abv ?? "";
+      form.notes.value = beer.notes || "";
       if (beer.pendingPlace) {
         $("place-query").value = beer.pendingPlace; // not found yet: fix the town or pick on the map
       } else {
@@ -395,6 +397,7 @@ const App = {
       brewery: form.brewery.value.trim(),
       style: form.elements["style"].value.trim(),
       abv: Number.isFinite(abv) ? abv : null,
+      notes: form.notes.value.trim(), // optional: your own thoughts, place, time, taste…
       ...location,
     };
     if (!data.pendingPlace) { delete data.pendingPlace; delete data.pendingFailed; }

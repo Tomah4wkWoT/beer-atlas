@@ -119,6 +119,17 @@ main { flex: 1; position: relative; min-height: 0; }
 .panel h2 { margin: 0 0 12px; font-size: 20px; }
 .panel label { display: block; margin-bottom: 10px; font-size: 14px; }
 .panel label input { display: block; width: 100%; margin-top: 3px; }
+.panel textarea {
+  display: block; width: 100%; margin-top: 3px; resize: vertical; min-height: 60px;
+  font: inherit; font-size: 14px; padding: 6px 8px; box-sizing: border-box;
+  border: 1px solid var(--ink-soft); border-radius: 4px; background: #fffdf7; color: var(--ink);
+}
+.panel textarea::placeholder { font-style: italic; }
+/* The first line of your notes, under the beer's name in the list */
+.note-preview {
+  max-width: 34ch; margin: 2px 0 0 34px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 13px; font-style: italic; color: var(--ink-soft);
+}
 .panel .row { display: flex; gap: 8px; align-items: flex-end; }
 .panel .row > * { flex: 1; }
 .panel .row > .small, .panel .row > button { flex: 0 0 auto; }
@@ -191,7 +202,8 @@ main { flex: 1; position: relative; min-height: 0; }
   /* While picking a spot on the map, the sheet steps aside */
   body.picking .panel { display: none; }
   /* 16 px text stops iPhones from zooming in when you tap a field */
-  .panel input, .list-tools input, .list-tools select { font-size: 16px; }
+  .panel input, .panel textarea, .list-tools input, .list-tools select { font-size: 16px; }
+  .note-preview { max-width: none; margin-left: 0; }
 
   /* List view: cards instead of a wide table */
   #view-list { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
