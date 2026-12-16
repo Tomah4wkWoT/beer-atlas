@@ -48,7 +48,7 @@ BELONGS_TO = {
     ("WSB", "Akrotiri"): ("CYP", "Limassol"),
 }
 # Countries drawn as one single region (their municipalities are too small to matter).
-ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein"}
+ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein", "KOS": "Kosovo"}
 
 # Countries whose many small districts are grouped by hand into larger regions:
 # country code -> { region name: [district names] }. Names are matched without accents.
