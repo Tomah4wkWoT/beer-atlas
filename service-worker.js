@@ -1,14 +1,14 @@
 // service-worker.js - lets the installed app open without internet.
 //
-// The first visit stores all app files on the phone. After that the app opens
-// from those stored copies straight away, and quietly fetches newer versions in
-// the background (you get them the next time you open the app).
+// The first visit stores all app files on the phone. When you're online the app
+// always loads the newest version (and updates the stored copies); without
+// internet it opens from the stored copies.
 // Your beers are NOT stored here; they live in the browser's local storage.
 // Only the place search still needs internet.
 //
 // When you change the list of files below, also raise the version number.
 
-const CACHE = "beer-atlas-v10";
+const CACHE = "beer-atlas-v11";
 const FILES = [
   "./",
   "index.html",
@@ -49,16 +49,18 @@ self.addEventListener("fetch", (event) => {
   // Only our own files; the place search (OpenStreetMap) goes straight to the internet.
   if (event.request.method !== "GET" || url.origin !== location.origin) return;
 
+  // Online: always the newest version (and keep a copy). Offline: the stored copy.
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const stored = await cache.match(event.request, { ignoreSearch: true });
-      const fresh = fetch(event.request)
-        .then((response) => {
-          if (response.ok) cache.put(event.request, response.clone());
-          return response;
-        })
-        .catch(() => stored);
-      return stored || fresh;
+      try {
+        const response = await fetch(event.request, { cache: "no-cache" });
+        if (response.ok) cache.put(event.request, response.clone());
+        return response;
+      } catch (err) {
+        const stored = await cache.match(event.request, { ignoreSearch: true });
+        if (stored) return stored;
+        throw err;
+      }
     })
   );
 });

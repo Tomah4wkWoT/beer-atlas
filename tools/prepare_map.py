@@ -48,7 +48,36 @@ BELONGS_TO = {
     ("WSB", "Akrotiri"): ("CYP", "Limassol"),
 }
 # Countries drawn as one single region (their municipalities are too small to matter).
-ONE_REGION = {"ALD": "Åland"}
+ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein"}
+
+# Countries whose many small districts are grouped by hand into larger regions:
+# country code -> { region name: [district names] }. Names are matched without accents.
+HAND_GROUPS = {
+    "MDA": {  # Moldova: 39 districts -> 12 regions, each named after its main town or area
+        "Chișinău": ["Chisinau"],
+        "Bălți": ["Balti", "Singerei", "Falesti", "Glodeni", "Riscani"],
+        "Edineț": ["Edinet", "Briceni", "Ocnita", "Donduseni"],
+        "Soroca": ["Soroca", "Drochia", "Floresti"],
+        "Orhei": ["Orhei", "Telenesti", "Soldanesti", "Rezina"],
+        "Ungheni": ["Ungheni", "Nisporeni", "Calarasi", "Straseni"],
+        "Ialoveni": ["Ialoveni", "Criuleni", "Anenii Noi"],
+        "Hîncești": ["Hincesti", "Leova", "Cimislia", "Basarabeasca"],
+        "Căușeni": ["Causeni", "Stefan Voda"],
+        "Cahul": ["Cahul", "Cantemir", "Taraclia"],
+        "Gagauzia": ["Comrat"],
+        "Transnistria": ["Transnistria", "Camenca", "Stinga Nistrului", "Grigoriopol", "Bender"],
+    },
+}
+
+
+def plain(name):
+    """'Bălţi' -> 'balti': lower case, accents removed, for matching names."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).lower().strip()
+
+
+HAND_GROUP_OF = {(a3, plain(d)): region for a3, groups in HAND_GROUPS.items()
+                 for region, districts in groups.items() for d in districts}
 
 admin0 = json.load(open(os.path.join(src, "ne_10m_admin_0_countries.geojson"), encoding="utf-8"))
 admin1 = json.load(open(os.path.join(src, "ne_10m_admin_1_states_provinces.geojson"), encoding="utf-8"))
@@ -79,6 +108,10 @@ for f in admin1["features"]:
         group = joins
     elif a3 in ONE_REGION:
         group = ONE_REGION[a3]
+    elif a3 in HAND_GROUPS:
+        group = HAND_GROUP_OF.get((a3, plain(name)))
+        if not group:
+            sys.exit(f"{name} ({a3}) is not in HAND_GROUPS: add it to one of the regions")
     elif country == "United Kingdom" and p.get("geonunit") != "England":
         group = p["geonunit"]          # Scotland, Wales, Northern Ireland as a whole
     elif country in GROUP_BY_REGION and p.get("region"):
