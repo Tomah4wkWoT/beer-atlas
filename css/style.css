@@ -1,0 +1,211 @@
+/* ---- The old-style typeface (EB Garamond, free under the OFL licence) ---- */
+@font-face { font-family: "EB Garamond"; src: url("../fonts/EBGaramond.ttf"); font-weight: 400 800; }
+@font-face { font-family: "EB Garamond"; src: url("../fonts/EBGaramond-Italic.ttf"); font-weight: 400 800; font-style: italic; }
+
+/* ---- Colours used everywhere (change them here) ---- */
+:root {
+  --paper: #efe4c6;
+  --ink: #4a3520;
+  --ink-soft: #7a6040;
+  --accent: #b8513a;
+  --line: #d8c59a;
+  --panel: #f7f0dc;
+  --gold: #d9b65a;
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; background: var(--paper); height: 100dvh; overflow: hidden; }
+
+/* ---- Top bar ---- */
+.topbar {
+  display: flex; align-items: center; gap: 24px;
+  padding: 10px 20px; border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+  /* on phones, stay clear of the notch / status bar */
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+.topbar h1 { margin: 0; font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; }
+.stats { margin: 0; color: var(--ink-soft); font-style: italic; flex: 1; }
+.actions { display: flex; gap: 8px; position: relative; }
+.more-menu { display: flex; gap: 8px; }
+.more-toggle { display: none; }
+
+button {
+  font: inherit; font-size: 14px; cursor: pointer;
+  padding: 6px 14px; border: 1px solid var(--ink); border-radius: 4px;
+  background: transparent; color: var(--ink);
+}
+button:hover { background: #ebe0c4; }
+button.primary { background: var(--ink); color: var(--paper); }
+button.primary:hover { background: #57473a; }
+button.link { border: none; padding: 4px 0; color: var(--accent); text-decoration: underline; }
+button.link:hover { background: none; }
+.tab.active { background: var(--ink); color: var(--paper); }
+
+/* ---- Views ---- */
+main { flex: 1; position: relative; min-height: 0; }
+.view { display: none; position: absolute; inset: 0; }
+.view.active { display: block; }
+#map { position: absolute; inset: 0; }
+
+/* Old-map decoration over the map: darkened, aged edges inside a gold frame. */
+.map-frame {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(110, 75, 30, 0.28) 100%);
+  border: 8px solid var(--gold);
+  box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--ink), 0 0 0 1px var(--ink);
+}
+.compass {
+  position: absolute; left: 28px; bottom: 28px; width: 120px; height: 120px;
+  pointer-events: none; z-index: 2; opacity: 0.85;
+}
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { margin: 0 14px 14px 0; z-index: 3; }
+#view-list { overflow: auto; padding: 20px 28px; }
+
+.pick-hint {
+  position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 4px;
+  z-index: 5;
+}
+
+/* ---- List view ---- */
+.list-tools { display: flex; gap: 10px; margin-bottom: 14px; }
+.list-tools input, .list-tools select, .panel input {
+  font: inherit; font-size: 14px; padding: 6px 8px;
+  border: 1px solid var(--ink-soft); border-radius: 4px; background: #fffdf7; color: var(--ink);
+}
+.list-tools input { width: 280px; }
+
+.beer-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.beer-table th {
+  text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--ink);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.beer-table th.sorted-asc::after { content: " ▲"; font-size: 10px; }
+.beer-table th.sorted-desc::after { content: " ▼"; font-size: 10px; }
+.beer-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.beer-table tbody tr { cursor: pointer; }
+.beer-table tbody tr:hover { background: #efe5cc; }
+.beer-table .num { text-align: right; }
+.beer-table td.row-actions { text-align: right; white-space: nowrap; }
+.beer-table td.row-actions button { padding: 2px 8px; font-size: 12px; }
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%; margin-right: 8px;
+  font: bold 10px/1 Arial, sans-serif; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ink-soft);
+  vertical-align: middle;
+}
+.empty { color: var(--ink-soft); font-style: italic; }
+
+/* ---- Add / edit panel ---- */
+.panel {
+  position: fixed; top: 62px; right: 16px; width: 360px; max-height: calc(100% - 80px); overflow: auto;
+  background: var(--panel); border: 2px solid var(--ink); border-radius: 6px;
+  padding: 16px 18px; z-index: 10; box-shadow: 0 8px 30px rgba(59, 47, 34, 0.25);
+}
+.panel h2 { margin: 0 0 12px; font-size: 20px; }
+.panel label { display: block; margin-bottom: 10px; font-size: 14px; }
+.panel label input { display: block; width: 100%; margin-top: 3px; }
+.panel .row { display: flex; gap: 8px; align-items: flex-end; }
+.panel .row > * { flex: 1; }
+.panel .row > .small, .panel .row > button { flex: 0 0 auto; }
+.panel .row > .small { width: 90px; }
+.panel fieldset { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px 10px; margin: 6px 0 14px; }
+.panel legend { font-size: 14px; padding: 0 4px; }
+.place-results { list-style: none; margin: 6px 0; padding: 0; font-size: 13px; }
+.place-results li { padding: 5px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.place-results li:hover { background: #efe5cc; }
+.place-chosen { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+.place-chosen.ok { color: #2f6b2f; }
+.form-buttons { display: flex; gap: 8px; }
+
+/* ---- Map popups ---- */
+.maplibregl-popup-content {
+  background: var(--panel); font-family: "EB Garamond", Georgia, serif; font-size: 15px; color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 4px; padding: 10px 28px 10px 14px;
+}
+/* The × that closes a popup: keep it in its own corner, clear of the title. */
+.maplibregl-popup-close-button {
+  font-size: 18px; line-height: 1; padding: 4px 7px; color: var(--ink-soft); border: none;
+}
+.maplibregl-popup-close-button:hover { background: none; color: var(--ink); }
+.popup .beer-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.popup .beer-list li { padding: 2px 4px; border-radius: 3px; white-space: nowrap; }
+.popup .beer-list li.highlight { background: #ead9ad; }
+.popup .dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px;
+  border: 1px solid var(--ink-soft); vertical-align: middle;
+}
+.popup-part + .popup-part { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.popup h3 { margin: 0 0 2px; font-size: 16px; }
+.popup p { margin: 2px 0; font-size: 13px; }
+.popup .muted { color: var(--ink-soft); }
+.popup ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+
+/* =====================================================================
+   Phones (screens up to 700 px wide)
+   ===================================================================== */
+@media (max-width: 700px) {
+  /* Top bar: one compact row; stats and Export/Import tucked away */
+  .topbar { gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .topbar h1 { font-size: 17px; letter-spacing: 0.08em; }
+  .stats { display: none; }
+  .tabs { margin-left: auto; }
+  button { padding: 7px 11px; font-size: 15px; }
+  .more-toggle { display: inline-block; font-size: 16px; }
+  .more-menu {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+    flex-direction: column; background: var(--panel); border: 1px solid var(--ink);
+    border-radius: 4px; padding: 6px; box-shadow: 0 6px 20px rgba(59, 47, 34, 0.25);
+  }
+  .more-menu.open { display: flex; }
+  .more-menu button { text-align: left; min-width: 140px; }
+  #btn-add { white-space: nowrap; }
+
+  /* Map decoration: lighter, so the small screen stays usable */
+  .map-frame { border-width: 4px; }
+  .compass { width: 64px; height: 64px; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .maplibregl-ctrl-bottom-right { margin-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .maplibregl-popup { max-width: 92vw !important; }
+  .popup .beer-list li { white-space: normal; }
+
+  /* Add / edit form: a sheet that slides up from the bottom */
+  .panel {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 85dvh;
+    border-radius: 12px 12px 0 0; border-width: 2px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  /* While picking a spot on the map, the sheet steps aside */
+  body.picking .panel { display: none; }
+  /* 16 px text stops iPhones from zooming in when you tap a field */
+  .panel input, .list-tools input, .list-tools select { font-size: 16px; }
+
+  /* List view: cards instead of a wide table */
+  #view-list { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .list-tools { flex-wrap: wrap; }
+  .list-tools input { width: 100%; }
+  .list-tools select { flex: 1; }
+  .beer-table thead { display: none; }
+  .beer-table, .beer-table tbody { display: block; }
+  .beer-table tbody tr {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 10px;
+    grid-template-areas: "name name" "brewery abv" "style country" "actions actions";
+    padding: 10px 6px; border-bottom: 1px solid var(--line);
+  }
+  .beer-table td { border: none; padding: 1px 0; }
+  .beer-table td:nth-child(1) { grid-area: name; font-size: 17px; font-weight: 600; }
+  .beer-table td:nth-child(2) { grid-area: brewery; }
+  .beer-table td:nth-child(3) { grid-area: style; color: var(--ink-soft); }
+  .beer-table td:nth-child(4) { grid-area: abv; }
+  .beer-table td:nth-child(5) { grid-area: country; text-align: right; color: var(--ink-soft); }
+  .beer-table td:nth-child(6) { display: none; }
+  .beer-table td.row-actions { grid-area: actions; text-align: left; padding-top: 6px; }
+  .beer-table td.row-actions button { padding: 5px 12px; font-size: 14px; }
+}
