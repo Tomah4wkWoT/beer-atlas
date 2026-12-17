@@ -64,7 +64,7 @@ const App = {
     BeerMap.update(placed);
     this.renderFilters();
     this.renderList();
-    Achievements.render(placed);
+    Achievements.render(placed, this.beers);
     Breweries.render();
     const countries = new Set(placed.map((b) => b.country)).size;
     const regions = new Set(placed.map((b) => b.rid)).size;

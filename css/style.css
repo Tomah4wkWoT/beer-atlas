@@ -167,6 +167,17 @@ main { flex: 1; position: relative; min-height: 0; }
 .em-jewel { fill: #c8102e; }
 .em-blade { fill: #e6e9ee; stroke: #55606e; stroke-width: 0.8; }
 .em-line { stroke: #ffcc00; stroke-width: 2; }
+/* Beer Depth and Beer Exploration medals */
+.medal-dots { fill: #e8c862; }
+.medal-number { fill: #ffcc00; stroke: #7a5a10; stroke-width: 0.6; font-family: "EB Garamond", Georgia, serif; font-weight: 700; }
+.em-wood { stroke: #a8743a; stroke-width: 3; stroke-linecap: round; }
+.em-steel-line { fill: none; stroke: #e6e9ee; stroke-width: 2.4; stroke-linecap: round; }
+.em-red-line { stroke: #c8102e; stroke-width: 3; }
+.em-gold-line { stroke: #ffcc00; stroke-width: 1.6; }
+.em-iron { fill: #3a3f47; stroke: #e6e9ee; stroke-width: 1; }
+.em-wheel { fill: #a8743a; stroke: #ffcc00; stroke-width: 1.2; }
+.em-fuse { stroke: #e6d3a3; stroke-width: 1.6; }
+.em-spark { fill: #ffcc00; stroke: #c8102e; stroke-width: 0.6; }
 .title-medal.locked .medal-art { filter: grayscale(1); opacity: 0.35; }
 .title-medal.locked .badge-title { color: var(--ink-soft); font-weight: normal; }
 .title-medal.current { background: #ebe0c4; }
