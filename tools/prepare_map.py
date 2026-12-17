@@ -42,13 +42,15 @@ BELONGS_TO = {
     # Crimea follows the internationally recognised border: Ukraine.
     ("RUS", "Crimea"): ("UKR", None),
     ("RUS", "Sevastopol"): ("UKR", None),
-    # The two British base areas on Cyprus are too small to be regions of their own:
-    # they join the Cypriot district around them.
-    ("ESB", "Dhekelia"): ("CYP", "Larnaca"),
-    ("WSB", "Akrotiri"): ("CYP", "Limassol"),
+    # The whole island of Cyprus is one country on this map: the two British base
+    # areas and the north (Turkish Republic of Northern Cyprus) are part of it.
+    ("ESB", "Dhekelia"): ("CYP", None),
+    ("WSB", "Akrotiri"): ("CYP", None),
+    ("CYN", "Northern Cyprus"): ("CYP", None),
 }
 # Countries drawn as one single region (their municipalities are too small to matter).
-ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein", "KOS": "Kosovo", "AND": "Andorra", "MCO": "Monaco", "MLT": "Malta"}
+ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein", "KOS": "Kosovo", "AND": "Andorra", "MCO": "Monaco",
+              "MLT": "Malta", "CYP": "Cyprus"}
 
 # Countries whose many small districts are grouped by hand into larger regions:
 # country code -> { region name: [district names] }. Names are matched without accents.

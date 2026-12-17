@@ -180,7 +180,7 @@ const COUNTRY_TITLES = {
   "Croatia": "Uskok", "Bosnia and Herzegovina": "Ban", "Serbia": "Grand Župan", "Montenegro": "Vladika",
   "Kosovo": "Bajraktar", "Albania": "Eagle Lord", "North Macedonia": "Hajduk", "Bulgaria": "Khan",
   "Romania": "Voivode", "Moldova": "Hospodar", "Ukraine": "Cossack Hetman", "Greece": "Strategos",
-  "Cyprus": "Crusader", "Turkish Republic of Northern Cyprus": "Pasha", "Malta": "Knight Hospitaller",
+  "Cyprus": "Crusader", "Malta": "Knight Hospitaller",
 };
 
 // Round medal for a country title: the flag in a gold rim, a ring filling up
