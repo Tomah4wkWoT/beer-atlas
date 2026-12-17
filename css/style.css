@@ -178,6 +178,11 @@ main { flex: 1; position: relative; min-height: 0; }
 .em-wheel { fill: #a8743a; stroke: #ffcc00; stroke-width: 1.2; }
 .em-fuse { stroke: #e6d3a3; stroke-width: 1.6; }
 .em-spark { fill: #ffcc00; stroke: #c8102e; stroke-width: 0.6; }
+.em-gold-thick { stroke: #ffcc00; stroke-width: 3.5; }
+.em-dark-line { stroke: #b8860b; stroke-width: 1.2; }
+.em-hop { fill: #7fb04a; stroke: #2e5a1c; stroke-width: 0.8; }
+/* Sections below the crowns get a line above them instead of below */
+.titles.below { margin: 28px 0 0; padding: 20px 0 0; border-bottom: none; border-top: 1px solid var(--line); }
 .title-medal.locked .medal-art { filter: grayscale(1); opacity: 0.35; }
 .title-medal.locked .badge-title { color: var(--ink-soft); font-weight: normal; }
 .title-medal.current { background: #ebe0c4; }

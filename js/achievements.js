@@ -151,6 +151,14 @@ function roundMedalSvg(disc, edge, inner) {
 }
 
 const depthMedalSvg = (d) => roundMedalSvg("#7a1f2b", "#4a0f18", `<g transform="translate(50 50)">${depthEmblem(d.icon)}</g>`);
+// Master Brewer: a golden tankard with foam and two hop cones, on the same red as Beer Depth.
+const masterBrewerMedalSvg = () => roundMedalSvg("#7a1f2b", "#4a0f18", `<g transform="translate(50 52)">
+  <path d="M-10,-12 H8 V16 Q8,19 5,19 H-7 Q-10,19 -10,16 Z" class="em-gold"/>
+  <path d="M8,-6 Q16,-6 16,2 Q16,10 8,10" fill="none" class="em-gold-thick"/>
+  <path d="M-12,-12 Q-12,-19 -6,-18 Q-3,-23 2,-19 Q8,-21 10,-15 Q12,-12 9,-11 H-11 Q-13,-11 -12,-12 Z" class="em-pearl"/>
+  <path d="M-5,-6 V14 M1,-6 V14" class="em-dark-line"/>
+  <path d="M-16,18 q-4,-6 0,-11 q4,5 0,11 Z M17,18 q-4,-6 0,-11 q4,5 0,11 Z" class="em-hop"/>
+</g>`);
 const explorerMedalSvg = (r) => roundMedalSvg("#24563a", "#123220",
   `<text x="50" y="${r.need >= 100 ? 58 : 60}" text-anchor="middle" class="medal-number"
          font-size="${r.need >= 100 ? 24 : 30}">${r.need}</text>`);
@@ -234,6 +242,7 @@ const Achievements = {
     // Beer Depth: how many of your beers fall in each strength.
     const depth = BEER_DEPTH.map((d) => ({ ...d, count: this.allBeers.filter((b) => inDepth(b.abv, d)).length }));
     const depthDone = depth.filter((d) => d.count).length;
+    const master = depthDone === depth.length; // Master Brewer: every strength tasted
 
     document.getElementById("achievements-body").innerHTML = `
       <section class="titles">
@@ -252,7 +261,18 @@ const Achievements = {
         </div>
       </section>
 
-      <section class="titles">
+      <h2 class="ach-heading">${crownSvg("inline")} Crowns <span class="ach-count">${crowns} of ${all.length}</span></h2>
+      <p class="ach-intro">Have a beer from every region of a country to be crowned its King or Queen.</p>
+      <div class="badge-grid">
+        ${all.map((p) => `
+          <button class="crown-badge ${p.done ? "done" : p.found ? "started" : "locked"}" data-country="${escapeHtml(p.country)}">
+            ${crownBadgeSvg(p.country, p.found / p.total)}
+            <span class="badge-title">${p.done ? `King/Queen of ${escapeHtml(p.country)}` : escapeHtml(p.country)}</span>
+            <span class="badge-progress">${p.found} of ${p.total} region${p.total === 1 ? "" : "s"}</span>
+          </button>`).join("")}
+      </div>
+
+      <section class="titles below">
         <h2 class="ach-heading">Beer Exploration <span class="ach-count">${tasted} different beer${tasted === 1 ? "" : "s"}</span></h2>
         <p class="ach-intro">${explorer ? `You are <b>${explorer.title === "The Odyssean" ? "The Odyssean" : `a ${explorer.title}`}</b>.`
                                         : "Add your first beer to set out on the road."}
@@ -267,9 +287,10 @@ const Achievements = {
         </div>
       </section>
 
-      <section class="titles">
-        <h2 class="ach-heading">Beer Depth <span class="ach-count">${depthDone} of ${depth.length}</span></h2>
-        <p class="ach-intro">Taste a beer of every strength, from the lightest to the heaviest.</p>
+      <section class="titles below">
+        <h2 class="ach-heading">Beer Depth <span class="ach-count">${depthDone + (master ? 1 : 0)} of ${depth.length + 1}</span></h2>
+        <p class="ach-intro">${master ? "You are a <b>Master Brewer</b>: every strength tasted, from the lightest to the heaviest."
+          : `Taste a beer of every strength, from the lightest to the heaviest. ${depth.length - depthDone} more to become Master Brewer.`}</p>
         <div class="title-ladder">
           ${depth.map((d) => `
             <div class="title-medal ${d.count ? "earned" : "locked"}">
@@ -277,19 +298,13 @@ const Achievements = {
               <span class="badge-title">${d.title}</span>
               <span class="badge-progress">${d.label}${d.count ? ` · ${d.count} beer${d.count === 1 ? "" : "s"}` : ""}</span>
             </div>`).join("")}
+          <div class="title-medal ${master ? "earned current" : "locked"}">
+            ${masterBrewerMedalSvg()}
+            <span class="badge-title">Master Brewer</span>
+            <span class="badge-progress">all ${depth.length} strengths</span>
+          </div>
         </div>
-      </section>
-
-      <h2 class="ach-heading">${crownSvg("inline")} Crowns <span class="ach-count">${crowns} of ${all.length}</span></h2>
-      <p class="ach-intro">Have a beer from every region of a country to be crowned its King or Queen.</p>
-      <div class="badge-grid">
-        ${all.map((p) => `
-          <button class="crown-badge ${p.done ? "done" : p.found ? "started" : "locked"}" data-country="${escapeHtml(p.country)}">
-            ${crownBadgeSvg(p.country, p.found / p.total)}
-            <span class="badge-title">${p.done ? `King/Queen of ${escapeHtml(p.country)}` : escapeHtml(p.country)}</span>
-            <span class="badge-progress">${p.found} of ${p.total} region${p.total === 1 ? "" : "s"}</span>
-          </button>`).join("")}
-      </div>`;
+      </section>`;
     document.querySelectorAll(".crown-badge").forEach((el) =>
       el.addEventListener("click", () => this.showCountry(el.dataset.country)));
   },
