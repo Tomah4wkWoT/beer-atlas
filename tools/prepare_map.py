@@ -50,7 +50,7 @@ BELONGS_TO = {
 }
 # Countries drawn as one single region (their municipalities are too small to matter).
 ONE_REGION = {"ALD": "Åland", "LIE": "Liechtenstein", "KOS": "Kosovo", "AND": "Andorra", "MCO": "Monaco",
-              "MLT": "Malta", "CYP": "Cyprus"}
+              "MLT": "Malta", "CYP": "Cyprus", "SMR": "San Marino"}
 
 # Countries whose many small districts are grouped by hand into larger regions:
 # country code -> { region name: [district names] }. Names are matched without accents.
