@@ -181,6 +181,32 @@ main { flex: 1; position: relative; min-height: 0; }
 .em-gold-thick { stroke: #ffcc00; stroke-width: 3.5; }
 .em-dark-line { stroke: #b8860b; stroke-width: 1.2; }
 .em-hop { fill: #7fb04a; stroke: #2e5a1c; stroke-width: 0.8; }
+/* ---- "Achievement earned!" popup ---- */
+.pop-backdrop {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(59, 47, 34, 0.45); padding: 16px;
+}
+.pop-backdrop[hidden] { display: none; }
+.pop-card {
+  width: 340px; max-width: 100%; max-height: 90vh; overflow: auto; text-align: center;
+  background: var(--panel); border: 2px solid var(--ink); border-radius: 8px; padding: 20px 22px 18px;
+  box-shadow: 0 12px 40px rgba(59, 47, 34, 0.4); animation: pop-in 0.35s ease-out;
+}
+@keyframes pop-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.pop-heading { margin: 0 0 12px; font-size: 22px; letter-spacing: 0.04em; }
+.pop-list { list-style: none; margin: 0 0 16px; padding: 0; }
+.pop-list li { display: flex; align-items: center; gap: 14px; text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pop-list li:last-child { border-bottom: none; }
+.pop-list li:only-child { flex-direction: column; text-align: center; gap: 8px; }
+.pop-list b { display: block; font-size: 18px; }
+.pop-list span { color: var(--ink-soft); font-size: 14px; font-style: italic; }
+.pop-art { flex: 0 0 auto; filter: drop-shadow(0 0 8px rgba(217, 182, 90, 0.9)); }
+.pop-art svg { width: 64px; height: 64px; display: block; }
+.pop-art .badge-art { height: 76px; }
+.pop-list li:only-child .pop-art svg { width: 110px; height: 110px; }
+.pop-list li:only-child .pop-art .badge-art { height: 130px; }
+.pop-card .form-buttons { justify-content: center; }
+
 /* Sections below the crowns get a line above them instead of below */
 .titles.below { margin: 28px 0 0; padding: 20px 0 0; border-bottom: none; border-top: 1px solid var(--line); }
 .title-medal.locked .medal-art { filter: grayscale(1); opacity: 0.35; }

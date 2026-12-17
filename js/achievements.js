@@ -210,6 +210,75 @@ const Achievements = {
     });
   },
 
+  // ---- Announcing new achievements ------------------------------------------------
+  // Every achievement you currently hold, with its medal and a line about it.
+  earnedList(beers, allBeers) {
+    const list = [];
+    const all = this.progress(beers);
+    const crowns = all.filter((p) => p.done);
+    for (const p of crowns) {
+      list.push({ id: `crown:${p.country}`, name: `King/Queen of ${p.country}`, art: crownBadgeSvg(p.country, 1),
+                  text: `A beer from every region of ${p.country}.` });
+    }
+    for (const t of EUROPE_TITLES) {
+      const need = t.need ?? all.length;
+      if (crowns.length >= need) {
+        list.push({ id: `title:${t.title}`, name: `${t.title} of Europe`, art: titleMedalSvg(t),
+                    text: need === all.length ? "Every crown in Europe." : `${need} crown${need === 1 ? "" : "s"} won.` });
+      }
+    }
+    const tasted = differentBeers(allBeers);
+    for (const r of EXPLORER_RANKS) {
+      if (tasted >= r.need) {
+        list.push({ id: `explore:${r.title}`, name: r.title, art: explorerMedalSvg(r),
+                    text: r.need === 1 ? "Your first beer." : `${r.need} different beers.` });
+      }
+    }
+    let strengths = 0;
+    for (const d of BEER_DEPTH) {
+      if (allBeers.some((b) => inDepth(b.abv, d))) {
+        strengths++;
+        list.push({ id: `depth:${d.title}`, name: d.title, art: depthMedalSvg(d),
+                    text: /^(under|over)/.test(d.label) ? `A beer ${d.label}.` : `A beer of ${d.label}.` });
+      }
+    }
+    if (strengths === BEER_DEPTH.length) {
+      list.push({ id: "depth:Master Brewer", name: "Master Brewer", art: masterBrewerMedalSvg(),
+                  text: "A beer of every strength." });
+    }
+    return list;
+  },
+
+  // Compares with what you held last time and shows a popup for anything new.
+  // silent: just remember the current state (first start, or after an import).
+  checkNew(beers, allBeers, silent = false) {
+    const KEY = "beer-atlas.earned.v1";
+    const list = this.earnedList(beers, allBeers);
+    let before = null;
+    try { before = JSON.parse(localStorage.getItem(KEY)); } catch { /* nothing saved yet */ }
+    localStorage.setItem(KEY, JSON.stringify(list.map((a) => a.id)));
+    if (silent || !Array.isArray(before)) return;
+    const fresh = list.filter((a) => !before.includes(a.id));
+    if (fresh.length) this.announce(fresh);
+  },
+
+  announce(items) {
+    const box = document.getElementById("achievement-popup");
+    // Several at once (e.g. a crown and a title): listed crowns first, then titles, exploration, depth.
+    box.querySelector(".pop-heading").textContent = items.length === 1 ? "Achievement earned!" : `${items.length} achievements earned!`;
+    box.querySelector(".pop-list").innerHTML = items.map((a) => `
+      <li>
+        <div class="pop-art">${a.art}</div>
+        <div><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.text)}</span></div>
+      </li>`).join("");
+    box.hidden = false;
+    box.querySelector(".pop-ok").focus();
+  },
+
+  closePopup() {
+    document.getElementById("achievement-popup").hidden = true;
+  },
+
   // beers: the ones on the map (for crowns); allBeers: every beer, also those
   // still waiting for a location (for Beer Depth and Beer Exploration).
   render(beers, allBeers = beers) {

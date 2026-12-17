@@ -58,13 +58,15 @@ const App = {
   },
 
   // Call after every change: saves, and redraws map, list and stats.
-  refresh() {
+  // quiet: don't announce achievements (used after importing a backup).
+  refresh(quiet = false) {
     Storage.save(this.beers);
     const placed = this.placed();
     BeerMap.update(placed);
     this.renderFilters();
     this.renderList();
     Achievements.render(placed, this.beers);
+    Achievements.checkNew(placed, this.beers, quiet);
     Breweries.render();
     const countries = new Set(placed.map((b) => b.country)).size;
     const regions = new Set(placed.map((b) => b.rid)).size;
@@ -119,6 +121,18 @@ const App = {
     $("btn-more").addEventListener("click", (e) => { e.stopPropagation(); this.toggleMenu(); });
     document.addEventListener("click", (e) => { if (!$("more-menu").contains(e.target)) this.toggleMenu(false); });
     $("import-file").addEventListener("change", (e) => this.importFrom(e.target.files[0]));
+
+    // The "achievement earned" popup
+    const pop = $("achievement-popup");
+    pop.querySelector(".pop-ok").addEventListener("click", () => Achievements.closePopup());
+    pop.querySelector(".pop-see").addEventListener("click", () => {
+      Achievements.closePopup();
+      Achievements.openCountry = null;
+      Achievements.render(this.placed(), this.beers);
+      this.showView("achievements");
+    });
+    pop.addEventListener("click", (e) => { if (e.target === pop) Achievements.closePopup(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) Achievements.closePopup(); });
 
     // List filters and sorting
     ["filter-text", "filter-country", "filter-style"].forEach((id) =>
@@ -252,7 +266,7 @@ const App = {
       if (confirm(`Replace your ${this.beers.length} beers with the ${beers.length} beers from "${file.name}"?`)) {
         this.beers = beers;
         if (breweries) { Breweries.own = breweries; Breweries.save(); } // older backups have no brewery list
-        this.refresh();
+        this.refresh(true); // a restored backup doesn't announce every achievement again
       }
     } catch (err) {
       alert(`Could not read that file: ${err.message}`);
