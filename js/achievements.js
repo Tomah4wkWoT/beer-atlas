@@ -163,6 +163,46 @@ const explorerMedalSvg = (r) => roundMedalSvg("#24563a", "#123220",
   `<text x="50" y="${r.need >= 100 ? 58 : 60}" text-anchor="middle" class="medal-number"
          font-size="${r.need >= 100 ? 24 : 30}">${r.need}</text>`);
 
+// Achievement line 5: Country Achievements. Add 5 beers from a country (from any
+// of its regions) to earn that country's title, inspired by its own history.
+const COUNTRY_BEERS_NEEDED = 5;
+const COUNTRY_TITLES = {
+  "Spain": "Conquistador", "Portugal": "Navigator", "France": "Chevalier", "Germany": "Landsknecht",
+  "Austria": "Archduke/Archduchess", "Switzerland": "Pikeman", "Liechtenstein": "Prince of the Empire",
+  "Italy": "Condottiero", "San Marino": "Captain Regent", "Monaco": "Lord of the Rock",
+  "Andorra": "Co-Prince/Co-Princess", "Luxembourg": "Grand Duke/Grand Duchess", "Belgium": "Abbot/Abbess",
+  "Netherlands": "Stadtholder", "United Kingdom": "Knight of the Round Table", "Ireland": "High King/High Queen",
+  "Isle of Man": "Lord of Mann", "Jersey": "Seigneur", "Guernsey": "Bailiff", "Gibraltar": "Keeper of the Pillars",
+  "Iceland": "Lawspeaker", "Norway": "Jarl", "Denmark": "Viking", "Sweden": "Varangian", "Finland": "Hakkapeliitta",
+  "Faroe Islands": "Lawman", "Åland": "Steward of the Isles", "Estonia": "Hanseatic Merchant",
+  "Latvia": "Livonian Knight", "Lithuania": "Vytis Rider", "Belarus": "Boyar", "Poland": "Winged Hussar",
+  "Czech Republic": "Hussite", "Slovakia": "Zbojník", "Hungary": "Magyar Horseman", "Slovenia": "Duke of Carantania",
+  "Croatia": "Uskok", "Bosnia and Herzegovina": "Ban", "Serbia": "Grand Župan", "Montenegro": "Vladika",
+  "Kosovo": "Bajraktar", "Albania": "Eagle Lord", "North Macedonia": "Hajduk", "Bulgaria": "Khan",
+  "Romania": "Voivode", "Moldova": "Hospodar", "Ukraine": "Cossack Hetman", "Greece": "Strategos",
+  "Cyprus": "Crusader", "Turkish Republic of Northern Cyprus": "Pasha", "Malta": "Knight Hospitaller",
+};
+
+// Round medal for a country title: the flag in a gold rim, a ring filling up
+// with every beer (0..1), and a small banner on top.
+function countryMedalSvg(country, progress) {
+  const id = `badge-clip-${badgeCounter++}`;
+  const r = 36, ring = 2 * Math.PI * (r + 6);
+  return `<svg class="badge-art country-art" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><clipPath id="${id}"><circle cx="50" cy="54" r="${r}"/></clipPath></defs>
+    <g class="badge-flag" clip-path="url(#${id})">
+      <svg x="14" y="18" width="72" height="72" viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice">${FLAGS[country] || ""}</svg>
+    </g>
+    <circle cx="50" cy="54" r="${r}" fill="none" class="badge-edge"/>
+    <circle cx="50" cy="54" r="${r + 6}" fill="none" class="badge-track"/>
+    <circle cx="50" cy="54" r="${r + 6}" fill="none" class="badge-ring"
+            stroke-dasharray="${(progress * ring).toFixed(1)} ${ring.toFixed(1)}" transform="rotate(-90 50 54)"/>
+    <g class="badge-pennant" transform="translate(50 6)">
+      <path d="M0,-4 V12"/><path d="M0,-3 H14 L10,1.5 L14,6 H0 Z"/>
+    </g>
+  </svg>`;
+}
+
 // A crown, drawn on a 40 x 24 grid.
 function crownSvg(cls = "") {
   return `<svg class="crown ${cls}" viewBox="0 0 40 24" aria-hidden="true">
@@ -210,6 +250,14 @@ const Achievements = {
     });
   },
 
+  // Every country with a title: how many of your beers come from it.
+  countryTitles(beers) {
+    return Object.keys(COUNTRY_REGIONS).filter((c) => COUNTRY_TITLES[c]).map((country) => {
+      const count = beers.filter((b) => b.country === country).length;
+      return { country, title: COUNTRY_TITLES[country], count, done: count >= COUNTRY_BEERS_NEEDED };
+    });
+  },
+
   // ---- Announcing new achievements ------------------------------------------------
   // Every achievement you currently hold, with its medal and a line about it.
   earnedList(beers, allBeers) {
@@ -225,6 +273,12 @@ const Achievements = {
       if (crowns.length >= need) {
         list.push({ id: `title:${t.title}`, name: `${t.title} of Europe`, art: titleMedalSvg(t),
                     text: need === all.length ? "Every crown in Europe." : `${need} crown${need === 1 ? "" : "s"} won.` });
+      }
+    }
+    for (const c of this.countryTitles(beers)) {
+      if (c.done) {
+        list.push({ id: `country:${c.country}`, name: c.title, art: countryMedalSvg(c.country, 1),
+                    text: `${COUNTRY_BEERS_NEEDED} beers from ${c.country}.` });
       }
     }
     const tasted = differentBeers(allBeers);
@@ -302,6 +356,11 @@ const Achievements = {
     const next = titles.find((t) => crowns < t.need);
     const toGo = next ? next.need - crowns : 0;
 
+    // Country Achievements: earned first, then the ones you're closest to, then A-Z.
+    const countries = this.countryTitles(this.beers)
+      .sort((a, b) => (b.done - a.done) || (b.count - a.count) || a.country.localeCompare(b.country));
+    const countryDone = countries.filter((c) => c.done).length;
+
     // Beer Exploration: your rank by number of different beers.
     const tasted = differentBeers(this.allBeers);
     const explorer = EXPLORER_RANKS.filter((r) => tasted >= r.need).pop();
@@ -342,6 +401,19 @@ const Achievements = {
       </div>
 
       <section class="titles below">
+        <h2 class="ach-heading">Country Achievements <span class="ach-count">${countryDone} of ${countries.length}</span></h2>
+        <p class="ach-intro">Add ${COUNTRY_BEERS_NEEDED} beers from a country, from any of its regions, to earn its title.</p>
+        <div class="badge-grid">
+          ${countries.map((c) => `
+            <div class="crown-badge country-badge ${c.done ? "done" : c.count ? "started" : "locked"}">
+              ${countryMedalSvg(c.country, Math.min(c.count / COUNTRY_BEERS_NEEDED, 1))}
+              <span class="badge-title">${escapeHtml(c.title)}</span>
+              <span class="badge-progress">${escapeHtml(c.country)} · ${c.done ? `${c.count} beers` : `${c.count} of ${COUNTRY_BEERS_NEEDED} beers`}</span>
+            </div>`).join("")}
+        </div>
+      </section>
+
+      <section class="titles below">
         <h2 class="ach-heading">Beer Exploration <span class="ach-count">${tasted} different beer${tasted === 1 ? "" : "s"}</span></h2>
         <p class="ach-intro">${explorer ? `You are <b>${explorer.title === "The Odyssean" ? "The Odyssean" : `a ${explorer.title}`}</b>.`
                                         : "Add your first beer to set out on the road."}
@@ -374,7 +446,7 @@ const Achievements = {
           </div>
         </div>
       </section>`;
-    document.querySelectorAll(".crown-badge").forEach((el) =>
+    document.querySelectorAll("button.crown-badge").forEach((el) =>
       el.addEventListener("click", () => this.showCountry(el.dataset.country)));
   },
 

@@ -181,6 +181,15 @@ main { flex: 1; position: relative; min-height: 0; }
 .em-gold-thick { stroke: #ffcc00; stroke-width: 3.5; }
 .em-dark-line { stroke: #b8860b; stroke-width: 1.2; }
 .em-hop { fill: #7fb04a; stroke: #2e5a1c; stroke-width: 0.8; }
+/* Country Achievements: round flag medals with a pennant */
+.country-badge { cursor: default; }
+.country-badge:hover { background: none; }
+.badge-art.country-art { height: 96px; }
+.badge-pennant path { fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+.locked .badge-pennant path, .started .badge-pennant path { fill: #e4d9bd; stroke: var(--ink-soft); }
+.pop-art .country-art { height: 64px; }
+.pop-list li:only-child .pop-art .country-art { height: 110px; }
+
 /* ---- "Achievement earned!" popup ---- */
 .pop-backdrop {
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
@@ -347,6 +356,7 @@ main { flex: 1; position: relative; min-height: 0; }
   #view-achievements { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
   .badge-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 6px; }
   .badge-art { width: 78px; height: 92px; }
+  .badge-art.country-art { height: 78px; }
   .title-ladder { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px 4px; }
   .medal-art { width: 60px; height: 60px; }
   .badge-title { font-size: 13px; }
