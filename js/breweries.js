@@ -83,17 +83,67 @@ const Breweries = {
     this.add({ name: beer.brewery, place, lon: beer.lon, lat: beer.lat });
   },
 
-  // Suggestions under the Brewery field of the beer form: "Name" with "Town, Country" next to it.
-  fillSuggestions() {
-    $("brewery-list").innerHTML = this.all()
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((b) => `<option value="${escapeHtml(b.name)}">${escapeHtml([b.place, b.country].filter(Boolean).join(", "))}</option>`)
-      .join("");
+  // ---- Suggestions under the Brewery field of the beer form ------------------------
+  // Typing "west" finds Westmalle Brewery; "malle" too, but names starting with
+  // what you typed come first. Accents don't matter: "gosser" finds Gösser.
+  matches(text) {
+    const plain = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const q = plain(text).trim();
+    if (!q) return [];
+    return this.all()
+      .map((b) => {
+        const name = plain(b.name);
+        const score = name.startsWith(q) ? 0 : name.split(/[\s'’\-.(]+/).some((w) => w.startsWith(q)) ? 1 : name.includes(q) ? 2 : -1;
+        return { b, score };
+      })
+      .filter((m) => m.score >= 0)
+      .sort((x, y) => x.score - y.score || x.b.name.localeCompare(y.b.name))
+      .slice(0, 8)
+      .map((m) => m.b);
+  },
+
+  // Connects the dropdown to an input; onPick(brewery) runs when one is chosen.
+  attachSuggest(input, list, onPick) {
+    let shown = [], active = -1;
+    const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); active = -1; };
+    const highlight = () => list.querySelectorAll("li").forEach((li, i) => {
+      li.classList.toggle("active", i === active);
+      if (i === active) li.scrollIntoView({ block: "nearest" });
+    });
+    const pick = (b) => { input.value = b.name; close(); onPick(b); };
+    const show = () => {
+      shown = this.matches(input.value);
+      // nothing to suggest, or exactly the one name already typed
+      if (!shown.length || (shown.length === 1 && sameName(shown[0].name, input.value))) return close();
+      active = -1;
+      list.innerHTML = shown.map((b, i) => `
+        <li role="option" data-i="${i}">
+          <span class="suggest-name">${escapeHtml(b.name)}</span>
+          <span class="suggest-where">${b.country ? flagHtml(b.country) : ""} ${escapeHtml(b.place || "")}</span>
+        </li>`).join("");
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    };
+    input.addEventListener("input", show);
+    input.addEventListener("focus", show);
+    input.addEventListener("blur", () => setTimeout(close, 150));
+    input.addEventListener("keydown", (e) => {
+      if (list.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); highlight(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
+      else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(shown[active]); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    // mousedown (not click) so the choice is made before the field loses focus
+    list.addEventListener("mousedown", (e) => {
+      const li = e.target.closest("li");
+      if (li) { e.preventDefault(); pick(shown[li.dataset.i]); }
+    });
+    this.closeSuggest = close;
   },
 
   // ---- The Breweries tab ----------------------------------------------------------
   render() {
-    this.fillSuggestions();
     const all = this.all();
     const beersAt = {};
     for (const beer of App.beers) {

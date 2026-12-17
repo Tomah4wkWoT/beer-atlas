@@ -134,9 +134,12 @@
       <h2 id="form-title">Add a beer</h2>
 
       <label>Name <input name="name" required placeholder="e.g. Westmalle Tripel"></label>
-      <!-- Picking a brewery from the suggestions also fills in its location -->
-      <label>Brewery <input name="brewery" list="brewery-list" required placeholder="Pick or type, e.g. Westmalle"></label>
-      <datalist id="brewery-list"></datalist>
+      <!-- Type part of a name: matching breweries drop down. Picking one also fills in its location. -->
+      <div class="suggest-wrap">
+        <label>Brewery <input name="brewery" required placeholder="Type a name, e.g. West…"
+                              role="combobox" aria-autocomplete="list" aria-controls="brewery-suggest" aria-expanded="false"></label>
+        <ul id="brewery-suggest" class="suggest" role="listbox" hidden></ul>
+      </div>
       <div class="row">
         <label>Style
           <input name="style" list="style-list" placeholder="Pick or type">

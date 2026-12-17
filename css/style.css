@@ -218,6 +218,22 @@ main { flex: 1; position: relative; min-height: 0; }
 .place-results li { padding: 5px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .place-results li:hover { background: #efe5cc; }
 .place-chosen { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+/* The brewery dropdown under the Brewery field */
+.suggest-wrap { position: relative; }
+.suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% - 8px); z-index: 20; max-height: 260px; overflow: auto;
+  list-style: none; margin: 0; padding: 0; background: #fffdf7;
+  border: 1px solid var(--ink-soft); border-radius: 4px; box-shadow: 0 6px 18px rgba(59, 47, 34, 0.25);
+}
+.suggest li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 7px 9px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.suggest li:last-child { border-bottom: none; }
+.suggest li:hover, .suggest li.active { background: #efe5cc; }
+.suggest-name { font-size: 15px; }
+.suggest-where { font-size: 13px; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.suggest-where .flag { width: 21px; height: 14px; }
 .place-chosen.ok { color: #2f6b2f; }
 .form-buttons { display: flex; gap: 8px; }
 

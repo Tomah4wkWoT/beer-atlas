@@ -134,14 +134,15 @@ const App = {
     $("beer-form").addEventListener("submit", (e) => { e.preventDefault(); this.saveForm(); });
     $("btn-cancel").addEventListener("click", () => this.closeForm());
     $("btn-search").addEventListener("click", () => this.searchPlace());
-    // Picking a brewery from your list fills in its town and location.
-    $("beer-form").brewery.addEventListener("input", (e) => {
-      const b = Breweries.find(e.target.value);
+    // Picking a brewery from your list (or typing its full name) fills in its town and location.
+    const useBrewery = (b) => {
       if (!b || b.lon == null) return;
       $("place-query").value = b.place || "";
       $("place-results").innerHTML = "";
       this.setLocation(b.lon, b.lat, b.place);
-    });
+    };
+    Breweries.attachSuggest($("beer-form").brewery, $("brewery-suggest"), useBrewery);
+    $("beer-form").brewery.addEventListener("input", (e) => useBrewery(Breweries.find(e.target.value)));
     // Typing a new town forgets the old location, so Save looks up the new one.
     $("place-query").addEventListener("input", () => {
       this.location = null;
