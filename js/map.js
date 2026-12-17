@@ -332,11 +332,19 @@ const BeerMap = {
 
           // ---- "water-lining": the ripples old engravers drew along every coast ----
           // (only along Europe's coasts; the lands beyond are left plain)
+          // They grow when you zoom in (zoom 4 = as before, zoom 9 and closer = about
+          // two and a half times as wide and a little darker), so they stay visible.
           { id: "coast-wash", type: "line", source: "borders", filter: coastEU,
-            paint: { "line-color": COLORS.water, "line-width": 10, "line-blur": 8, "line-opacity": 0.14 } },
+            paint: { "line-color": COLORS.water,
+                     "line-width": ["interpolate", ["linear"], ["zoom"], 4, 10, 9, 28],
+                     "line-blur": ["interpolate", ["linear"], ["zoom"], 4, 8, 9, 18],
+                     "line-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.14, 9, 0.22] } },
           ...[4, 8, 13].map((gap, i) => ({
             id: `coast-ripple-${i}`, type: "line", source: "borders", filter: coastEU,
-            paint: { "line-color": COLORS.water, "line-width": 0.6, "line-gap-width": gap, "line-opacity": 0.55 - i * 0.15 },
+            paint: { "line-color": COLORS.water,
+                     "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 9, 1.2],
+                     "line-gap-width": ["interpolate", ["linear"], ["zoom"], 4, gap, 9, gap * 2.5],
+                     "line-opacity": ["interpolate", ["linear"], ["zoom"], 4, 0.55 - i * 0.15, 9, 0.75 - i * 0.18] },
           })),
 
           // ---- land: Europe in full colour, the lands beyond barely tinted ----
