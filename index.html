@@ -47,6 +47,7 @@
       <div id="more-menu" class="more-menu">
         <button id="btn-export" title="Save all beers and your breweries to a backup file">Export</button>
         <button id="btn-import" title="Load beers and breweries from a backup file">Import</button>
+        <button id="btn-help" title="Show the introduction again">How it works</button>
       </div>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
     </div>
@@ -235,6 +236,28 @@
         <button class="primary pop-ok">Hurrah!</button>
         <button class="pop-share" title="Share a picture of this achievement">Share</button>
         <button class="pop-see">See achievements</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome: shown the first time the app is opened, and again from "How it works" -->
+  <div id="welcome" class="pop-backdrop" hidden>
+    <div class="pop-card welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-heading">
+      <h2 id="welcome-heading" class="pop-heading">Welcome to Beer Atlas</h2>
+      <p class="welcome-lead">Europe lies hidden under fog. Every beer you drink lifts the fog from
+        the region its brewery is in. Your goal: uncover the whole map, one beer at a time.</p>
+      <ol class="welcome-steps">
+        <li><b>Add a beer.</b> Tap <b>+ Add beer</b>, type its name and brewery, and find the
+          brewery's town (or tap the spot on the map). Rate it and add notes if you like.</li>
+        <li><b>Watch the map open up.</b> The brewery's region comes out of the fog, with a badge
+          for your beer.</li>
+        <li><b>Win crowns and titles.</b> Taste a beer from every region of a country to become its
+          King or Queen. More crowns raise your title, from Knight all the way to Emperor.</li>
+        <li><b>Keep your atlas safe.</b> Your beers are saved on this device only. Use
+          <b>Export</b> now and then to keep a backup file.</li>
+      </ol>
+      <div class="form-buttons">
+        <button class="primary welcome-start">Start exploring</button>
       </div>
     </div>
   </div>
