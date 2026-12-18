@@ -11,6 +11,7 @@ included in the folder; only the place search needs an internet connection.
 - **List**: search, filter and sort your beers. Click a row to see it on the map.
 - **Export**: saves all beers to a `.json` backup file. Do this now and then.
 - **Import**: loads a backup file and replaces the current beers.
+- **How it works**: shows the short introduction again (it opens by itself the first time).
 
 Your beers are stored in this browser on this PC. Another browser starts with an empty atlas,
 but you can move your beers over with Export/Import.

@@ -65,6 +65,7 @@ const App = {
     }
     await BeerMap.init();
     this.refresh();
+    this.welcome();
     // Beers saved while offline: look their towns up now, and whenever internet comes back.
     this.resolvePending();
     window.addEventListener("online", () => this.resolvePending());
@@ -139,6 +140,12 @@ const App = {
     $("btn-more").addEventListener("click", (e) => { e.stopPropagation(); this.toggleMenu(); });
     document.addEventListener("click", (e) => { if (!$("more-menu").contains(e.target)) this.toggleMenu(false); });
     $("import-file").addEventListener("change", (e) => this.importFrom(e.target.files[0]));
+
+    // The welcome / "How it works" introduction
+    $("btn-help").addEventListener("click", () => { this.toggleMenu(false); this.welcome(true); });
+    $("welcome").querySelector(".welcome-start").addEventListener("click", () => this.closeWelcome());
+    $("welcome").addEventListener("click", (e) => { if (e.target === $("welcome")) this.closeWelcome(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("welcome").hidden) this.closeWelcome(); });
 
     // The "achievement earned" popup
     const pop = $("achievement-popup");
@@ -226,6 +233,20 @@ const App = {
         this.setLocation(lon, lat, "Picked on the map");
       });
     });
+  },
+
+  // The introduction: shown by itself only the very first time (and not to people
+  // who already have beers), or any time from the "How it works" button.
+  welcome(always = false) {
+    const KEY = "beer-atlas.welcomed.v1";
+    if (!always && (localStorage.getItem(KEY) || this.beers.length)) return;
+    localStorage.setItem(KEY, "yes");
+    $("welcome").hidden = false;
+    $("welcome").querySelector(".welcome-start").focus();
+  },
+
+  closeWelcome() {
+    $("welcome").hidden = true;
   },
 
   toggleMenu(open) {
