@@ -311,12 +311,21 @@ const Achievements = {
     let before = null;
     try { before = JSON.parse(localStorage.getItem(KEY)); } catch { /* nothing saved yet */ }
     localStorage.setItem(KEY, JSON.stringify(list.map((a) => a.id)));
-    if (silent || !Array.isArray(before)) return;
+    if (silent || !Array.isArray(before) || !this.popupsOn()) return;
     const fresh = list.filter((a) => !before.includes(a.id));
     if (fresh.length) this.announce(fresh);
   },
 
+  // The "Show a popup" tick at the top of the Achievements tab (on unless you untick it).
+  popupsOn() {
+    return localStorage.getItem("beer-atlas.popups.v1") !== "off";
+  },
+  setPopups(on) {
+    localStorage.setItem("beer-atlas.popups.v1", on ? "on" : "off");
+  },
+
   announce(items) {
+    this.shown = items; // remembered for the Share button
     const box = document.getElementById("achievement-popup");
     // Several at once (e.g. a crown and a title): listed crowns first, then titles, exploration, depth.
     box.querySelector(".pop-heading").textContent = items.length === 1 ? "Achievement earned!" : `${items.length} achievements earned!`;
@@ -373,6 +382,10 @@ const Achievements = {
     const master = depthDone === depth.length; // Master Brewer: every strength tasted
 
     document.getElementById("achievements-body").innerHTML = `
+      <label class="ach-setting">
+        <input type="checkbox" id="popups-toggle" ${this.popupsOn() ? "checked" : ""}>
+        Show a popup when I earn an achievement
+      </label>
       <section class="titles">
         <h2 class="ach-heading">Titles of Europe</h2>
         <p class="ach-intro">${current

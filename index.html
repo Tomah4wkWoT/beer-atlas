@@ -72,6 +72,10 @@
         <circle r="3" fill="#4a3520"/>
         <text y="-46" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="10" fill="#4a3520">N</text>
       </svg>
+      <button id="btn-share-map" class="map-share" title="Share a picture of your map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,3 V15 M7,8 L12,3 L17,8 M5,12 V20 H19 V12"/></svg>
+        Share map
+      </button>
       <div id="pick-hint" class="pick-hint" hidden>Click on the map where the brewery is</div>
     </section>
 
@@ -91,6 +95,7 @@
             <th data-sort="abv" class="num">ABV</th>
             <th data-sort="country">Country</th>
             <th data-sort="region">Region</th>
+            <th data-sort="rating">Rating</th>
             <th></th>
           </tr>
         </thead>
@@ -140,15 +145,29 @@
                               role="combobox" aria-autocomplete="list" aria-controls="brewery-suggest" aria-expanded="false"></label>
         <ul id="brewery-suggest" class="suggest" role="listbox" hidden></ul>
       </div>
+      <!-- Shown when this beer from this brewery is already in your atlas -->
+      <p id="dup-warning" class="dup-warning" hidden></p>
       <div class="row">
         <label>Style
           <input name="style" list="style-list" placeholder="Pick or type">
         </label>
-        <label class="small">ABV %
-          <input name="abv" type="number" step="0.1" min="0" max="70" placeholder="9.5">
+        <label class="small"><span>ABV %
+          <button type="button" id="abv-info" class="info" aria-label="What is ABV?" aria-expanded="false" aria-controls="abv-help">i</button></span>
+          <input name="abv" type="number" step="any" min="0" max="70" placeholder="9.5">
         </label>
       </div>
+      <p id="abv-help" class="field-help" hidden>
+        <b>ABV</b> means <b>Alcohol By Volume</b>: how much of the beer is alcohol, in percent.
+        Most lagers are about 4–5%, Belgian Tripels about 8–10%, and a few very strong beers go over 12%.
+        You'll find it on the label or menu. Not sure? Just leave it empty.
+      </p>
       <datalist id="style-list"></datalist>
+
+      <!-- Your rating: 1 to 5 beer glasses. Click the same glass again to clear it. -->
+      <div class="rating-field">
+        <span class="field-label">Rating <span class="optional">(optional)</span></span>
+        <div id="rating-input" class="rating-input" role="radiogroup" aria-label="Rating"></div>
+      </div>
 
       <fieldset>
         <legend>Brewery location</legend>
@@ -159,6 +178,17 @@
         <ul id="place-results" class="place-results"></ul>
         <button type="button" id="btn-pick" class="link">…or click the spot on the map</button>
         <p id="place-chosen" class="place-chosen">No location chosen yet.</p>
+      </fieldset>
+
+      <!-- Where you had it: a bar, town or festival anywhere in the world (optional) -->
+      <fieldset>
+        <legend>Where you drank it <span class="optional">(optional)</span></legend>
+        <div class="row">
+          <input id="drank-query" placeholder="e.g. a bar, town or festival">
+          <button type="button" id="drank-search">Search</button>
+        </div>
+        <ul id="drank-results" class="place-results"></ul>
+        <p id="drank-chosen" class="place-chosen"></p>
       </fieldset>
 
       <!-- Your own notes: optional, any text -->
@@ -203,6 +233,7 @@
       <ul class="pop-list"></ul>
       <div class="form-buttons">
         <button class="primary pop-ok">Hurrah!</button>
+        <button class="pop-share" title="Share a picture of this achievement">Share</button>
         <button class="pop-see">See achievements</button>
       </div>
     </div>
@@ -214,10 +245,12 @@
   <script src="data/glyphs.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/sea-art.js"></script>
+  <script src="js/rating.js"></script>
   <script src="js/map.js"></script>
   <script src="js/flags.js"></script>
   <script src="js/achievements.js"></script>
   <script src="js/breweries.js"></script>
+  <script src="js/share.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Offline support for the installed phone app (only works when served from a web address).

@@ -39,6 +39,8 @@ The phone keeps its own collection, separate from the PC; Export/Import moves be
 | `js/flags.js` | The small flags in the list and on the crowns |
 | `js/achievements.js` | The Achievements tab: a crown for every country you complete |
 | `js/breweries.js` | The Breweries tab, and brewery suggestions in the beer form |
+| `js/rating.js` | The 1–5 foamy beer glasses for rating a beer |
+| `js/share.js` | "Share map" and the Share button on the achievement popup: makes a picture and shares or saves it |
 | `data/breweries.js` | The starter list: the 5 best-known breweries per country (from Wikidata) |
 | `js/app.js` | Buttons, the list view and the add/edit form |
 | `data/map-data.js` | Borders, seas, lakes, rivers and label positions (generated, don't edit by hand) |

@@ -565,7 +565,8 @@ const BeerMap = {
       const c = styleColors(b.style);
       return `<li class="${b.id === highlightId ? "highlight" : ""}">
         <span class="dot" style="background:${c.bg}"></span><b>${escapeHtml(b.name)}</b>
-        ${facts ? `<span class="muted"> — ${facts}</span>` : ""}</li>`;
+        ${facts ? `<span class="muted"> — ${facts}</span>` : ""} ${ratingHtml(b.rating)}
+        ${b.drankAt?.place ? `<div class="muted drank-line">Drank at ${escapeHtml(b.drankAt.place)}</div>` : ""}</li>`;
     }).join("");
     const html = `<h3>${escapeHtml(br.name)}</h3>
       <p class="muted">${escapeHtml([first.region, first.country].filter(Boolean).join(", "))}</p>

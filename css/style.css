@@ -288,6 +288,61 @@ main { flex: 1; position: relative; min-height: 0; }
 .place-chosen.ok { color: #2f6b2f; }
 .form-buttons { display: flex; gap: 8px; }
 
+/* ---- Rating: foamy beer glasses ---- */
+.glass { width: 16px; height: 19px; vertical-align: -3px; }
+.glass path { stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+.glass .glass-beer { fill: #e3a33a; }
+.glass .glass-foam { fill: #fffaf0; }
+.glass .glass-shine { fill: none; stroke: #f6d58c; stroke-width: 1.2; stroke-linecap: round; }
+.glass.empty .glass-beer, .glass.empty .glass-foam { fill: none; }
+.glass.empty path { stroke: #c2ad86; }
+.glass.empty .glass-shine { display: none; }
+.rating { white-space: nowrap; }
+.rating .glass + .glass { margin-left: 1px; }
+/* The 5 glasses in the form: grey until chosen, full when chosen */
+.rating-field { margin: 2px 0 12px; }
+.field-label { display: block; font-size: 14px; margin-bottom: 3px; }
+.optional { color: var(--ink-soft); font-style: italic; font-size: 13px; }
+.rating-input { display: flex; gap: 4px; }
+.rating-input button { border: none; padding: 2px; background: none; border-radius: 4px; }
+.rating-input button:hover { background: #ebe0c4; }
+.rating-input .glass { width: 30px; height: 36px; }
+.rating-input button:not(.on) .glass-beer, .rating-input button:not(.on) .glass-foam { fill: none; }
+.rating-input button:not(.on) path { stroke: #c2ad86; }
+.rating-input button:not(.on) .glass-shine { display: none; }
+.rating-cell { white-space: nowrap; }
+
+/* ---- Help and warnings in the form ---- */
+.info {
+  width: 18px; height: 18px; padding: 0; margin-left: 4px; border-radius: 50%; vertical-align: 1px;
+  font: italic 700 12px/16px Georgia, serif; text-align: center;
+}
+.info[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.field-help {
+  margin: -2px 0 12px; padding: 8px 10px; font-size: 13px; line-height: 1.4;
+  background: #fffaeb; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px;
+}
+.dup-warning {
+  margin: -4px 0 10px; padding: 6px 10px; font-size: 13px; color: #7a3a10;
+  background: #fbe9cf; border: 1px solid #e0b27a; border-radius: 4px;
+}
+.dup-warning::before { content: "⚠ "; }
+.note-preview.drank { font-style: normal; }
+
+/* ---- Achievements: the popup on/off tick ---- */
+.ach-setting { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 15px; cursor: pointer; }
+.ach-setting input { width: 17px; height: 17px; accent-color: var(--ink); margin: 0; }
+.pop-card .form-buttons { flex-wrap: wrap; }
+
+/* ---- "Share map" button on the map ---- */
+.map-share {
+  position: absolute; top: 18px; right: 18px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--panel); box-shadow: 0 2px 8px rgba(59, 47, 34, 0.25);
+}
+.map-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.map-share:disabled { opacity: 0.6; cursor: progress; }
+
 /* ---- Map popups ---- */
 .maplibregl-popup-content {
   background: var(--panel); font-family: "EB Garamond", Georgia, serif; font-size: 15px; color: var(--ink);
@@ -310,16 +365,22 @@ main { flex: 1; position: relative; min-height: 0; }
 .popup p { margin: 2px 0; font-size: 13px; }
 .popup .muted { color: var(--ink-soft); }
 .popup ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; }
+.popup .rating { margin-left: 4px; }
+.popup .glass { width: 12px; height: 14px; vertical-align: -2px; }
+.popup .drank-line { margin-left: 15px; font-size: 12px; white-space: normal; }
 
 /* =====================================================================
    Phones (screens up to 700 px wide)
    ===================================================================== */
 @media (max-width: 700px) {
-  /* Top bar: one compact row; stats and Export/Import tucked away */
-  .topbar { gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
-  .topbar h1 { font-size: 17px; letter-spacing: 0.08em; }
+  /* Top bar: two rows. Title, "+ Add beer" and ☰ on top; the tabs across the
+     full width underneath, so nothing runs off the side of the screen. */
+  .topbar { flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .topbar h1 { font-size: 17px; letter-spacing: 0.08em; order: 1; flex: 1; min-width: 0; }
   .stats { display: none; }
-  .tabs { margin-left: auto; }
+  .actions { order: 2; }
+  .tabs { order: 3; flex: 0 0 100%; }
+  .tabs .tab { flex: 1; }
   button { padding: 7px 11px; font-size: 15px; }
   .more-toggle { display: inline-block; font-size: 16px; }
   .more-menu {
@@ -374,7 +435,7 @@ main { flex: 1; position: relative; min-height: 0; }
   .beer-table, .beer-table tbody { display: block; }
   .beer-table tbody tr {
     display: grid; grid-template-columns: 1fr auto; column-gap: 10px;
-    grid-template-areas: "name name" "brewery abv" "style country" "actions actions";
+    grid-template-areas: "name name" "brewery abv" "style country" "rating rating" "actions actions";
     padding: 10px 6px; border-bottom: 1px solid var(--line);
   }
   .beer-table td { border: none; padding: 1px 0; }
@@ -384,6 +445,9 @@ main { flex: 1; position: relative; min-height: 0; }
   .beer-table td:nth-child(4) { grid-area: abv; }
   .beer-table td:nth-child(5) { grid-area: country; text-align: right; color: var(--ink-soft); }
   .beer-table td:nth-child(6) { display: none; }
+  .beer-table td.rating-cell { grid-area: rating; }
+  .beer-table td.rating-cell:empty { display: none; }
+  .map-share { top: 12px; right: 12px; padding: 6px 10px; font-size: 14px; }
   .beer-table td.row-actions { grid-area: actions; text-align: left; padding-top: 6px; }
   .beer-table td.row-actions button { padding: 5px 12px; font-size: 14px; }
   /* Brewery cards: name and flag, town and beer count, buttons */
